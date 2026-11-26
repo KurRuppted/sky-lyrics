@@ -11,13 +11,13 @@ class PhraseFieldTest {
 	private static final double W = 3, H = 0.6;
 
 	@Test
-	void firstPhraseGoesAheadAndToTheLeftAtEyeHeight() {
+	void firstPhraseGoesAheadToTheLeftAndAboveEyeHeight() {
 		PhraseField f = new PhraseField();
 		// Facing south (+Z): ahead is +Z, the player's left is east (+X).
 		Phrase p = f.show("t1#0", 0, 64, 0, 0f, W, H).orElseThrow();
 		assertEquals(PhraseField.AHEAD, p.z(), 1e-6);
 		assertEquals(PhraseField.SIDE, p.x(), 1e-6);
-		assertEquals(64, p.y(), 1e-6);
+		assertEquals(64 + 3.5, p.y(), 1e-6, "about 3-4 blocks above eye height");
 		assertTrue(p.left());
 		assertEquals(-180f, p.yawDeg(), 1e-4, "faces back at the player");
 	}

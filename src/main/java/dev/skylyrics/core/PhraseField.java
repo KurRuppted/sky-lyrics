@@ -13,6 +13,8 @@ import java.util.Optional;
 public final class PhraseField {
 	public static final double AHEAD = 5;
 	public static final double SIDE = 2;
+	/** How far above the player's eyes phrases appear. */
+	public static final double ABOVE_EYES = 3.5;
 	public static final double KEEP_DISTANCE = 64;
 	/** At most this many phrases are up at once; a new one removes the oldest. */
 	public static final int MAX = 2;
@@ -42,7 +44,7 @@ public final class PhraseField {
 		double fx = -Math.sin(rad), fz = Math.cos(rad); // ahead
 		double lx = Math.cos(rad), lz = Math.sin(rad); // the player's left
 		double side = left ? SIDE : -SIDE;
-		Phrase p = new Phrase(nextId++, key, eyeX + fx * AHEAD + lx * side, eyeY, eyeZ + fz * AHEAD + lz * side,
+		Phrase p = new Phrase(nextId++, key, eyeX + fx * AHEAD + lx * side, eyeY + ABOVE_EYES, eyeZ + fz * AHEAD + lz * side,
 				Stage.normalize(playerYawDeg + 180f), width / 2, height / 2, left);
 		phrases.removeIf(old -> overlaps(old, p));
 		phrases.add(p);
