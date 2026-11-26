@@ -118,6 +118,20 @@ For each lyric line (and the fallback title, "♪", next/previous lines), a **Li
   - Old configs are read gracefully: their `currentColor` and `dimColor` are ignored, and the file is rewritten with the new fields.
 - These commands are **not** gated by `opsOnly`.
 
+### Addendum: scattered lines (owner picked mockup A after seeing the stacked layout in game)
+
+The owner doesn't want a stacked "paragraph". Lines should appear "a bit randomly yet organized":
+- **Only the current line is shown, each at its own spot around the stage.**
+  - There are six fixed slots, in blocks from the stage point at textScale 1 (x right, y up): (0, 8), (−22, −4), (20, −1), (−12, −12), (14, 12), (0, −7).
+  - All offsets scale with `/lyrics size`.
+  - Line *n* of the song uses slot *n mod 6*, so consecutive lines never share a spot, and the same line always lands in the same place.
+- The current line's first row is centred on its slot, and extra rows grow downward. Its romanized line sits just under it.
+- The **previous line fades out at its own slot**, drifting up a little over 250 ms as the new one fades in at its slot.
+- The **next line is no longer shown**, since it would clutter the scattered look. `showNext` stays in the config but is ignored by the glow renderer.
+- The title fallback and "♪" use slot 0 (above the stage point).
+- The pixel-font fallback renderer keeps the stacked layout.
+- `ViewState` gains the current line's index in the song (−1 when there's no current line), so the renderer can pick slots.
+
 ## Decided by the owner
 
 - The soft glow look first, and festive as an option after.
