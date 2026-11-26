@@ -14,7 +14,8 @@ public final class PhraseField {
 	public static final double AHEAD = 5;
 	public static final double SIDE = 2;
 	public static final double KEEP_DISTANCE = 64;
-	public static final int MAX = 24;
+	/** At most this many phrases are up at once; a new one removes the oldest. */
+	public static final int MAX = 2;
 
 	/**
 	 * One placed phrase. {@code yawDeg} is the direction the text faces (back at the player);

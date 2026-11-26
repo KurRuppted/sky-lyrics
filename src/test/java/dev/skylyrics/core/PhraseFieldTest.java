@@ -3,6 +3,7 @@ package dev.skylyrics.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import dev.skylyrics.core.PhraseField.Phrase;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -55,12 +56,13 @@ class PhraseFieldTest {
 	}
 
 	@Test
-	void walkingLeavesATrail() {
+	void walkingKeepsOnlyTheTwoNewest() {
 		PhraseField f = new PhraseField();
 		for (int i = 0; i < 5; i++) {
 			f.show("t1#" + i, 0, 64, i * 10, 0f, W, H);
 		}
-		assertEquals(5, f.phrases().size());
+		assertEquals(2, f.phrases().size());
+		assertEquals(List.of("t1#3", "t1#4"), f.phrases().stream().map(Phrase::key).toList());
 	}
 
 	@Test
@@ -74,14 +76,8 @@ class PhraseFieldTest {
 	}
 
 	@Test
-	void keepsAtMost24() {
-		PhraseField f = new PhraseField();
-		Phrase oldest = f.show("t1#0", 0, 64, 0, 0f, W, H).orElseThrow();
-		for (int i = 1; i < 30; i++) {
-			f.show("t1#" + i, 0, 64, i * 10, 0f, W, H);
-		}
-		assertEquals(PhraseField.MAX, f.phrases().size());
-		assertFalse(f.phrases().contains(oldest));
+	void atMostTwoPhrasesAreUp() {
+		assertEquals(2, PhraseField.MAX);
 	}
 
 	@Test

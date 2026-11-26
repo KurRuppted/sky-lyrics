@@ -143,7 +143,7 @@ The owner wants the lyrics close to the players, so they can walk past them:
 - **Overlap:** a new phrase **replaces** an existing phrase only if it would overlap it (their boxes intersect). Otherwise every phrase stays. Standing still, the left and right phrases take turns being replaced. *(Owner)*
 - **Size:** at `/lyrics size 1`, one row is about **0.6 blocks** tall and rows wrap at about **4.5 blocks** wide. `/lyrics size` scales both. The art is drawn at 64 px font size (half of sky mode), which is plenty at this distance and keeps memory low.
 - **Limits:**
-  - At most **24 phrases** are kept per player. Beyond that, the oldest is removed.
+  - At most **2 phrases** are up per player (owner, after trying it): a new phrase removes the oldest.
   - Phrases are cleared on leaving the world, on changing dimension, and when switching mode.
   - Instrumental breaks ("♪") show nothing in walk mode.
   - Songs without synced lyrics show the title once, as a phrase, when the song starts.
