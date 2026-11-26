@@ -48,4 +48,28 @@ class SkyLayoutTest {
 	void unknownFarPlaneNeverPullsIn() {
 		assertEquals(1.0, SkyLayout.pullInFactor(600, 0), 1e-9);
 	}
+
+	@Test
+	void currentLineStaysPutWhateverWrapsAroundIt() {
+		// rowHeight 9: the current line's first row is always centred on the stage point.
+		SkyLayout.Stack oneRow = SkyLayout.stack(0, 9, 0, 0, 9, 4);
+		SkyLayout.Stack threeRows = SkyLayout.stack(10.8f, 27, 4.5f, 5.4f, 9, 4);
+		assertEquals(-4.5f, oneRow.mainTop(), 1e-6);
+		assertEquals(-4.5f, threeRows.mainTop(), 1e-6);
+	}
+
+	@Test
+	void previousGrowsUpNextGrowsDown() {
+		SkyLayout.Stack s = SkyLayout.stack(10.8f, 27, 4.5f, 5.4f, 9, 4);
+		assertEquals(-4.5f - 4 - 10.8f, s.previousTop(), 1e-5);
+		assertEquals(-4.5f + 27 + 4, s.romanizedTop(), 1e-5);
+		assertEquals(-4.5f + 27 + 4 + 4.5f + 4, s.nextTop(), 1e-5);
+	}
+
+	@Test
+	void missingPiecesTakeNoSpace() {
+		SkyLayout.Stack s = SkyLayout.stack(0, 0, 0, 5.4f, 9, 4);
+		assertEquals(-4.5f, s.mainTop(), 1e-6);
+		assertEquals(-4.5f, s.nextTop(), 1e-6);
+	}
 }

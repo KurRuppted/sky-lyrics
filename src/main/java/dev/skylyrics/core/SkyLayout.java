@@ -56,6 +56,25 @@ public final class SkyLayout {
 		return w;
 	}
 
+	/** Top edges (y grows downward) of each piece of the lyrics stack. */
+	public record Stack(float previousTop, float mainTop, float romanizedTop, float nextTop) {
+	}
+
+	/**
+	 * Stacks previous, main, romanized and next text so the main line's first row is always
+	 * centred on the stage point: the previous line grows upward and everything else downward,
+	 * so a line that wraps to more rows never shifts the current line. A height of 0 means
+	 * the piece is absent and takes no space or gap.
+	 */
+	public static Stack stack(float previousHeight, float mainHeight, float romanizedHeight, float nextHeight, float rowHeight, float gap) {
+		float mainTop = -rowHeight / 2f;
+		float previousTop = mainTop - gap - previousHeight;
+		float y = mainTop + mainHeight + (mainHeight > 0 ? gap : 0);
+		float romanizedTop = y;
+		y += romanizedHeight + (romanizedHeight > 0 ? gap : 0);
+		return new Stack(previousTop, mainTop, romanizedTop, y);
+	}
+
 	/**
 	 * Text beyond the camera's far plane would be clipped, so it is drawn closer along the same
 	 * line of sight and shrunk by the same factor: it looks identical, just never disappears.

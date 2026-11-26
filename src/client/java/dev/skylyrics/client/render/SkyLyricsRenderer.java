@@ -80,7 +80,7 @@ public final class SkyLyricsRenderer {
 		pose.popPose();
 	}
 
-	/** Lays the stack out top to bottom (previous, current, romanized, next) centred on the stage point. */
+	/** Lays out previous (above), current (first row on the stage point), romanized and next (below). */
 	private record Painter(SubmitNodeCollector out, PoseStack pose, Font font, ClientConfig cfg, int maxRowPx) {
 		void paint(ViewState v) {
 			Font.DisplayMode mode = cfg.alwaysVisible() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL;
@@ -103,17 +103,15 @@ public final class SkyLyricsRenderer {
 					: null;
 			Block next = cfg.showNext() && v.next() != null ? block(v.next().displayWords(), SIDE_SCALE, null, cfg.dimColor()) : null;
 
-			List<Block> stack = java.util.stream.Stream.of(prev, main, roman, next).filter(java.util.Objects::nonNull).toList();
-			float total = 0;
-			for (Block b : stack) {
-				total += b.height();
-			}
-			total += GAP_PX * Math.max(0, stack.size() - 1);
-			float y = -total / 2f;
-			for (Block b : stack) {
-				draw(b, y, mode);
-				y += b.height() + GAP_PX;
-			}
+			SkyLayout.Stack at = SkyLayout.stack(height(prev), height(main), height(roman), height(next), font.lineHeight, GAP_PX);
+			draw(prev, at.previousTop(), mode);
+			draw(main, at.mainTop(), mode);
+			draw(roman, at.romanizedTop(), mode);
+			draw(next, at.nextTop(), mode);
+		}
+
+		private static float height(Block b) {
+			return b == null ? 0 : b.height();
 		}
 
 		private Block block(List<String> wordList, float scale, float[] wordProgress, int color) {
@@ -129,6 +127,9 @@ public final class SkyLyricsRenderer {
 		}
 
 		private void draw(Block b, float top, Font.DisplayMode mode) {
+			if (b == null) {
+				return;
+			}
 			pose.pushPose();
 			pose.translate(0, top, 0);
 			pose.scale(b.scale(), b.scale(), b.scale());
