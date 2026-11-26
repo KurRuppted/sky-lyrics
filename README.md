@@ -37,7 +37,8 @@ In **walk mode**, each lyric line appears about 5 blocks ahead of you, a little 
 (alternating). Its words pop in one by one as they're sung. Phrases stay where they
 appeared and turn to face you, so you can walk past or through them. At most two phrases are up at
 once (a new one removes the oldest), and they disappear once you're 64 blocks away. A new phrase also
-replaces an old one if they would overlap. Each player sees their own phrases.
+replaces an old one if they would overlap. Each player sees their own phrases. A phrase behind or inside blocks still shows through them, faded,
+like player name tags (full brightness through everything with `alwaysVisible`).
 
 In **sky mode**, the lyrics appear at the shared stage in the sky, with the current line in the middle,
 the previous line above it and the next line below.

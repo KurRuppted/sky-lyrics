@@ -33,6 +33,8 @@ public final class WalkRenderer {
 	/** One row is about this many blocks tall at /lyrics size 1. */
 	static final float ROW_BLOCKS = 0.6f;
 	static final float MAX_ROW_BLOCKS = 4.5f;
+	/** How strongly a phrase shows through blocks in front of it (like player name tags through walls). */
+	static final float THROUGH_BLOCKS_ALPHA = 0.4f;
 
 	private static final PhraseField FIELD = new PhraseField();
 	private static final Map<Long, List<String>> WORDS = new HashMap<>();
@@ -151,8 +153,18 @@ public final class WalkRenderer {
 					pose.pushPose();
 					pose.translate(x + widths[i] / 2f, y + font.lineHeight / 2f, 0);
 					pose.scale(grow, grow, 1f);
-					out.submitText(pose, -widths[i] / 2f, -font.lineHeight / 2f, FormattedCharSequence.forward(words.get(i), Style.EMPTY), false,
-							mode, LightCoordsUtil.FULL_BRIGHT, (a << 24) | (rgb & 0xFFFFFF), 0, 0);
+					FormattedCharSequence text = FormattedCharSequence.forward(words.get(i), Style.EMPTY);
+					float tx = -widths[i] / 2f, ty = -font.lineHeight / 2f;
+					int color = (a << 24) | (rgb & 0xFFFFFF);
+					if (mode == Font.DisplayMode.NORMAL) {
+						// Name-tag style: a faded copy shows through blocks, and the normal copy on top is full bright when nothing's in the way.
+						int faded = Math.round(a * THROUGH_BLOCKS_ALPHA);
+						if (faded > 3) {
+							out.submitText(pose, tx, ty, text, false, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT,
+									(faded << 24) | (rgb & 0xFFFFFF), 0, 0);
+						}
+					}
+					out.submitText(pose, tx, ty, text, false, mode, LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
 					pose.popPose();
 				}
 				x += widths[i] + space;
