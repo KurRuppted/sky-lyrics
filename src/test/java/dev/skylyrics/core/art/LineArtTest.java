@@ -103,4 +103,39 @@ class LineArtTest {
 		assertFalse(FontSet.load(Theme.FESTIVE).themeFontMissing());
 		assertFalse(FontSet.load(Theme.GLOW).themeFontMissing());
 	}
+
+	@Test
+	void festiveWordsAlternateColors() {
+		LineSpec festive = new LineSpec(List.of("merry", "bright"), PX, 4000, Theme.FESTIVE, GlowPalette.DEFAULT_SUNG, 0x9EFFFFFF, true, true);
+		LineArt a = LineArtBuilder.build(festive, FontSet.load(Theme.FESTIVE)).orElseThrow();
+		int[] w0 = averageRgb(a.glowAtlas(), a.words().get(0));
+		int[] w1 = averageRgb(a.glowAtlas(), a.words().get(1));
+		assertTrue(w0[0] > w0[1], "first word should glow red");
+		assertTrue(w1[1] > w1[0], "second word should glow green");
+	}
+
+	@Test
+	void customSungColorBeatsFestiveAlternation() {
+		LineSpec custom = new LineSpec(List.of("merry", "bright"), PX, 4000, Theme.FESTIVE, 0xFF5555FF, 0x9EFFFFFF, true, false);
+		LineArt a = LineArtBuilder.build(custom, FontSet.load(Theme.FESTIVE)).orElseThrow();
+		int[] w1 = averageRgb(a.glowAtlas(), a.words().get(1));
+		assertTrue(w1[2] > w1[1], "custom blue should win over festive green");
+	}
+
+	private static int[] averageRgb(BufferedImage img, WordBox b) {
+		long r = 0, g = 0, bl = 0, n = 0;
+		for (int y = b.glowY(); y < b.glowY() + b.glowH(); y++) {
+			for (int x = b.glowX(); x < b.glowX() + b.glowW(); x++) {
+				int p = img.getRGB(x, y);
+				if ((p >>> 24) > 64) {
+					r += (p >> 16) & 255;
+					g += (p >> 8) & 255;
+					bl += p & 255;
+					n++;
+				}
+			}
+		}
+		assertTrue(n > 0, "no glow pixels");
+		return new int[] { (int) (r / n), (int) (g / n), (int) (bl / n) };
+	}
 }

@@ -108,7 +108,7 @@ public final class GlowRenderer {
 
 	private record Painter(SubmitNodeCollector out, PoseStack pose, ClientConfig cfg, int maxRowPx, float rowPx) {
 		LineSpec spec(List<String> words, float scale, boolean lit) {
-			return new LineSpec(words, FONT_PX * scale, maxRowPx, cfg.themeOrDefault(), cfg.sungArgb(), cfg.unsungArgb(), lit);
+			return new LineSpec(words, FONT_PX * scale, maxRowPx, cfg.themeOrDefault(), cfg.sungArgb(), cfg.unsungArgb(), lit, lit && cfg.festiveAlternate());
 		}
 
 		/**

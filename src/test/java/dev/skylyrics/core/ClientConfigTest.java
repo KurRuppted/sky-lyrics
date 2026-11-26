@@ -48,6 +48,15 @@ class ClientConfigTest {
 	}
 
 	@Test
+	void festiveUsesWarmWhiteAndAlternatesUnlessCustom() {
+		ClientConfig f = ClientConfig.DEFAULTS.withTheme(Theme.FESTIVE);
+		assertEquals(0x9EFFF6E0, f.unsungArgb());
+		assertTrue(f.festiveAlternate());
+		assertFalse(f.withSung(0xFF5555FF).festiveAlternate());
+		assertFalse(ClientConfig.DEFAULTS.festiveAlternate());
+	}
+
+	@Test
 	void unknownThemeFallsBackToGlow() {
 		ClientConfig c = new ClientConfig(5544, 1f, "disco", null, null, true, true, true, false, 512);
 		assertEquals(Theme.GLOW, c.themeOrDefault());

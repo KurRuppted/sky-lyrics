@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.skylyrics.SkyLyrics;
 import dev.skylyrics.client.render.GlowRenderer;
 import dev.skylyrics.client.render.SkyLyricsRenderer;
+import dev.skylyrics.client.render.SnowEffect;
 import dev.skylyrics.core.ClientConfig;
 import dev.skylyrics.core.SessionState;
 import dev.skylyrics.core.Stage;
@@ -150,6 +151,7 @@ public class SkyLyricsClient implements ClientModInitializer {
 		SkyLyricsRenderer.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			SnowEffect.tick(client);
 			while (toggleKey.consumeClick()) {
 				if (client.player != null) {
 					client.player.sendOverlayMessage(toggleHidden());

@@ -31,4 +31,11 @@ class GlowPaletteTest {
 	private static float[] hsb(int argb) {
 		return Color.RGBtoHSB((argb >> 16) & 255, (argb >> 8) & 255, argb & 255, null);
 	}
+
+	@Test
+	void festiveAlternates() {
+		assertEquals(0xFFFF4D5E, GlowPalette.festive(0));
+		assertEquals(0xFF5FE08A, GlowPalette.festive(1));
+		assertEquals(0xFFFF4D5E, GlowPalette.festive(2));
+	}
 }

@@ -16,6 +16,8 @@ public record ClientConfig(int bridgePort, float textScale, String theme, Intege
 	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, Theme.GLOW.id(), null, null, true, true, true, false, 512);
 	/** Unsung text: white at about 62%, so the glow on sung words carries the contrast. */
 	static final int DEFAULT_UNSUNG = 0x9EFFFFFF;
+	/** Festive unsung text: warm white at about 62%. */
+	static final int FESTIVE_UNSUNG = 0x9EFFF6E0;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	public Theme themeOrDefault() {
@@ -27,7 +29,15 @@ public record ClientConfig(int bridgePort, float textScale, String theme, Intege
 	}
 
 	public int unsungArgb() {
-		return unsungColor != null ? unsungColor : DEFAULT_UNSUNG;
+		if (unsungColor != null) {
+			return unsungColor;
+		}
+		return themeOrDefault() == Theme.FESTIVE ? FESTIVE_UNSUNG : DEFAULT_UNSUNG;
+	}
+
+	/** Festive sung words alternate red and green, unless the player picked their own sung color. */
+	public boolean festiveAlternate() {
+		return themeOrDefault() == Theme.FESTIVE && sungColor == null;
 	}
 
 	public ClientConfig withTextScale(float scale) {

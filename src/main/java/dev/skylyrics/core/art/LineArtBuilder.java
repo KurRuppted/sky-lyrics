@@ -84,7 +84,7 @@ public final class LineArtBuilder {
 		List<WordBox> boxes = new ArrayList<>();
 		if (spec.lit()) {
 			lit = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-			drawWords(lit, font, spec.words(), xs, rowOf, pad, rowH, ascent, spec.sungArgb(), 0);
+			drawSung(lit, font, spec, xs, rowOf, pad, rowH, ascent);
 			atlas = buildGlowAtlas(spec, font, widths, rowH, ascent, boxes, xs, rowOf, pad);
 		} else {
 			for (int i = 0; i < widths.length; i++) {
@@ -99,7 +99,6 @@ public final class LineArtBuilder {
 		float px = spec.fontPx();
 		float s = GLOW_SCALE;
 		int glowPad = (int) Math.ceil(GLOW_PAD * px);
-		int[] layers = GlowPalette.layers(spec.sungArgb());
 		Font small = font.deriveFont(px * s);
 		List<BufferedImage> sprites = new ArrayList<>();
 		int atlasW = 1, atlasH = 0;
@@ -114,6 +113,7 @@ public final class LineArtBuilder {
 			mg.dispose();
 			BufferedImage sprite = new BufferedImage(sw, sh, BufferedImage.TYPE_INT_ARGB);
 			Graphics2D sg = sprite.createGraphics();
+			int[] layers = GlowPalette.layers(sungColor(spec, i));
 			for (int l = GLOW_RADII.length - 1; l >= 0; l--) {
 				sg.drawImage(Blur.gaussianAlpha(m, GLOW_RADII[l] * px * s, layers[l]), 0, 0, null);
 			}
@@ -132,6 +132,21 @@ public final class LineArtBuilder {
 		}
 		ag.dispose();
 		return atlas;
+	}
+
+	/** The sung color of word {@code i}: festive red/green when alternating, else the spec's sung color. */
+	static int sungColor(LineSpec spec, int i) {
+		return spec.alternate() ? GlowPalette.festive(i) : spec.sungArgb();
+	}
+
+	private static void drawSung(BufferedImage img, Font font, LineSpec spec, int[] xs, int[] rowOf, int pad, int rowH, float ascent) {
+		Graphics2D g = smooth(img.createGraphics());
+		g.setFont(font);
+		for (int i = 0; i < spec.words().size(); i++) {
+			g.setColor(new Color(sungColor(spec, i), true));
+			g.drawString(spec.words().get(i), (float) xs[i], pad + rowOf[i] * rowH + ascent);
+		}
+		g.dispose();
 	}
 
 	private static void drawWords(BufferedImage img, Font font, List<String> words, int[] xs, int[] rowOf, int pad, int rowH,

@@ -12,6 +12,13 @@ public final class GlowPalette {
 	private GlowPalette() {
 	}
 
+	private static final int[] FESTIVE = { 0xFFFF4D5E, 0xFF5FE08A };
+
+	/** Festive theme: sung words alternate red and green by word index. */
+	public static int festive(int wordIndex) {
+		return FESTIVE[Math.floorMod(wordIndex, FESTIVE.length)];
+	}
+
 	/** The approved gold glow for the default color; any other sung color keeps its hue and deepens outward. */
 	public static int[] layers(int sungArgb) {
 		if ((sungArgb | 0xFF000000) == DEFAULT_SUNG) {
