@@ -72,6 +72,19 @@ public final class PhraseField {
 				: Optional.of(phrases.get(phrases.size() - 1));
 	}
 
+	/**
+	 * The yaw that turns phrase {@code p} (left-right only) to face a viewer at {@code viewerX, viewerZ},
+	 * so it stays readable as players walk past it. Same convention as {@link Phrase#yawDeg()}.
+	 */
+	public static float facingYaw(Phrase p, double viewerX, double viewerZ) {
+		double vx = p.x() - viewerX, vz = p.z() - viewerZ; // viewer looking at the phrase
+		if (vx * vx + vz * vz < 1e-6) {
+			return p.yawDeg();
+		}
+		float lookYaw = (float) Math.toDegrees(Math.atan2(-vx, vz));
+		return Stage.normalize(lookYaw + 180f);
+	}
+
 	public void clear() {
 		phrases.clear();
 		lastKey = null;

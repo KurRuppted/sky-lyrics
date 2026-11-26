@@ -95,4 +95,19 @@ class PhraseFieldTest {
 		assertTrue(f.latest().isEmpty());
 		assertTrue(f.show("t1#1", 0, 64, 10, 0f, W, H).isPresent(), "after clearing, the same line can show again");
 	}
+
+	@Test
+	void phraseTurnsToFaceTheViewer() {
+		PhraseField f = new PhraseField();
+		Phrase p = f.show("t1#0", 0, 64, 0, 0f, W, H).orElseThrow();
+		// From where it was placed, it faces the player exactly as placed (within the side offset's small angle).
+		float atSpawn = PhraseField.facingYaw(p, 0, 0);
+		float diff = Math.abs(((atSpawn - p.yawDeg()) % 360 + 540) % 360 - 180);
+		assertTrue(diff < 25f, "turned " + diff + " degrees away from its placed angle");
+		// Walked past it to the south: it now faces south-ish (yaw near 0), toward the viewer.
+		float passed = PhraseField.facingYaw(p, p.x(), p.z() + 10);
+		assertEquals(0f, passed, 1e-3);
+		// Viewer due east of it: faces east (yaw -90 in Minecraft's convention).
+		assertEquals(-90f, PhraseField.facingYaw(p, p.x() + 10, p.z()), 1e-3);
+	}
 }

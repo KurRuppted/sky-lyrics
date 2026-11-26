@@ -100,7 +100,7 @@ public final class WalkRenderer {
 			boolean live = p.key().equals(currentKey);
 			pose.pushPose();
 			pose.translate(p.x() - eye.x, p.y() - eye.y, p.z() - eye.z);
-			pose.rotateDegrees(Axis.YP, -p.yawDeg());
+			pose.rotateDegrees(Axis.YP, -PhraseField.facingYaw(p, eye.x, eye.z)); // turns to face the viewer
 			pose.scale(pxToBlocks, -pxToBlocks, pxToBlocks);
 			draw(ctx.submitNodeCollector(), pose, art.get(), live ? wordAlphas(art.get(), v) : null, cfg.alwaysVisible());
 			pose.popPose();
