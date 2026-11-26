@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.skylyrics.client.SkyLyricsClient;
 import dev.skylyrics.core.ClientConfig;
-import dev.skylyrics.core.GlowPalette;
 import dev.skylyrics.core.Line;
+import dev.skylyrics.core.PhraseColors;
 import dev.skylyrics.core.PhraseField;
 import dev.skylyrics.core.PhraseField.Phrase;
 import dev.skylyrics.core.SkyLayout;
@@ -27,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Walk mode, in Minecraft's own pixel font: each new lyric line becomes a phrase placed a few blocks ahead
  * of the player, alternating left and right ({@link PhraseField}). Its words pop in one at a time as
- * they're sung; older phrases stay put (turning to face the player) as plain sung-color text.
+ * they're sung, the current word gold and earlier ones white; older phrases stay put (turning to face
+ * the player) in white.
  */
 public final class WalkRenderer {
 	/** One row is about this many blocks tall at /lyrics size 1. */
@@ -88,7 +89,8 @@ public final class WalkRenderer {
 			pose.translate(p.x() - eye.x, p.y() - eye.y, p.z() - eye.z);
 			pose.rotateDegrees(Axis.YP, -PhraseField.facingYaw(p, eye.x, eye.z)); // turns to face the viewer
 			pose.scale(pxToBlocks, -pxToBlocks, pxToBlocks);
-			draw(ctx.submitNodeCollector(), pose, font, words, maxRowPx, live ? wordAlphas(words.size(), v) : null, cfg, mode);
+			int[] colors = PhraseColors.colors(words.size(), live ? v.wordProgress() : null, live, cfg.sungArgb(), cfg.festiveAlternate());
+			draw(ctx.submitNodeCollector(), pose, font, words, maxRowPx, live ? wordAlphas(words.size(), v) : null, colors, mode);
 			pose.popPose();
 		}
 		WORDS.keySet().retainAll(alive);
@@ -137,7 +139,7 @@ public final class WalkRenderer {
 	 * every word shown. Otherwise each word fades and grows in as it's sung.
 	 */
 	private static void draw(SubmitNodeCollector out, PoseStack pose, Font font, List<String> words, int maxRowPx, float[] liveAlphas,
-			ClientConfig cfg, Font.DisplayMode mode) {
+			int[] colors, Font.DisplayMode mode) {
 		int[] widths = widths(font, words);
 		int space = font.width(" ");
 		float y = -font.lineHeight / 2f;
@@ -146,7 +148,7 @@ public final class WalkRenderer {
 			float x = -SkyLayout.rowWidth(widths, space, row) / 2f;
 			for (i = row.from(); i < row.to(); i++) {
 				float alpha = liveAlphas == null ? 1f : liveAlphas[i];
-				int rgb = cfg.festiveAlternate() ? GlowPalette.festive(i) : cfg.sungArgb();
+				int rgb = colors[i]; // current word gold (or festive), earlier words white
 				int a = Math.round(((rgb >>> 24) & 255) * Math.max(0f, Math.min(1f, alpha)));
 				if (a > 3) {
 					float grow = liveAlphas == null ? 1f : 0.7f + 0.3f * alpha;

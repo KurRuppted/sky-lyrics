@@ -34,7 +34,8 @@ Colors are Minecraft's names (`gold`, `aqua`, `light_purple`… with tab complet
 Personal settings are saved on your own PC and only change what you see.
 
 In **walk mode**, each lyric line appears about 5 blocks ahead of you and 3–4 blocks up, a little to the left or right
-(alternating). Its words pop in one by one as they're sung. Phrases stay where they
+(alternating). Its words pop in one by one as they're sung: the word being sung is gold, words already sung turn
+white, and older phrases are white. Phrases stay where they
 appeared and turn to face you, so you can walk past or through them. At most two phrases are up at
 once (a new one removes the oldest), and they disappear once you're 64 blocks away. A new phrase also
 replaces an old one if they would overlap. Each player sees their own phrases. A phrase behind or inside blocks still shows through them, faded,
