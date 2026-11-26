@@ -6,7 +6,7 @@ import java.util.Optional;
 /** The look of the sky lyrics, chosen per player with {@code /lyrics theme}. */
 public enum Theme {
 	GLOW("/assets/skylyrics/fonts/Nunito-Black.ttf"),
-	FESTIVE("/assets/skylyrics/fonts/PlayfairDisplay-BoldItalic.ttf");
+	FESTIVE("/assets/skylyrics/fonts/SkyFestiveSerif-BoldItalic.ttf");
 
 	private final String fontResource;
 
