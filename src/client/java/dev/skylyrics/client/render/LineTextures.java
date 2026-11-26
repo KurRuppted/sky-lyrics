@@ -44,6 +44,18 @@ public final class LineTextures {
 		return ids[i];
 	}
 
+	/** Render thread: uploads at most one not-yet-uploaded layer of {@code art}, spreading upload cost over frames. */
+	public static void preloadOne(LineArt art) {
+		Identifier[] ids = UPLOADED.get(art);
+		for (Layer layer : Layer.values()) {
+			boolean exists = layer == Layer.BASE || (layer == Layer.LIT ? art.litLetters() != null : art.glowAtlas() != null);
+			if (exists && (ids == null || ids[layer.ordinal()] == null)) {
+				texture(art, layer);
+				return;
+			}
+		}
+	}
+
 	/** Any thread. */
 	public static void releaseLater(LineArt art) {
 		TO_RELEASE.add(art);

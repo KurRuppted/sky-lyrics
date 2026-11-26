@@ -50,7 +50,7 @@ public final class GlowRenderer {
 		t.setPriority(Thread.NORM_PRIORITY - 1);
 		return t;
 	});
-	private static final LineArtCache<LineSpec, LineArt> CACHE = new LineArtCache<>(16, ART_THREAD,
+	private static final LineArtCache<LineSpec, LineArt> CACHE = new LineArtCache<>(8, ART_THREAD,
 			spec -> LineArtBuilder.build(spec, FontSet.load(spec.theme())), LineTextures::releaseLater);
 
 	private GlowRenderer() {
@@ -69,6 +69,8 @@ public final class GlowRenderer {
 	/** Frees every line texture (on leaving a world, or when the look changes). */
 	public static void clear() {
 		CACHE.clear();
+		// No world frames run on the title screen, so free the textures on the client thread now.
+		Minecraft.getInstance().execute(LineTextures::drainReleases);
 	}
 
 	static void render(LevelRenderContext ctx) {
@@ -131,7 +133,8 @@ public final class GlowRenderer {
 			LineSpec romanSpec = cur != null && cfg.showRomanized() && cur.romanized() != null && !cur.romanized().isBlank()
 					? spec(Line.splitWords(cur.romanized()), ROMANIZED, false) : null;
 			if (v.next() != null) {
-				CACHE.prefetch(spec(v.next().displayWords(), 1f, true)); // ready before it becomes current
+				// Build the next line ahead, then upload its pictures one per frame so the line change never stalls.
+				get(spec(v.next().displayWords(), 1f, true)).ifPresent(LineTextures::preloadOne);
 			}
 
 			boolean xray = cfg.alwaysVisible();

@@ -91,4 +91,29 @@ class LineArtCacheTest {
 		assertDoesNotThrow(this::runAll);
 		assertEquals(Optional.empty(), c.get("a"));
 	}
+
+	@Test
+	void errorInBuildIsStoredAsEmpty() {
+		LineArtCache<String, String> c = new LineArtCache<>(4, manual, k -> {
+			throw new InternalError("AWT failed drawing text");
+		}, evicted::add);
+		c.prefetch("a");
+		assertDoesNotThrow(this::runAll);
+		assertEquals(Optional.empty(), c.get("a"));
+		assertTrue(pending.isEmpty(), "a failed build must not be retried every frame");
+	}
+
+	@Test
+	void inFlightEldestDoesNotBlockEviction() {
+		LineArtCache<String, String> c = cache(2);
+		c.prefetch("a");
+		Runnable buildA = pending.poll(); // a stays in flight
+		c.prefetch("b");
+		c.prefetch("c");
+		c.prefetch("d");
+		runAll();
+		assertEquals(List.of("art:b", "art:c"), evicted.subList(0, 2), "older finished entries are evicted even while a is building");
+		buildA.run();
+		assertTrue(c.get("a").isPresent());
+	}
 }

@@ -54,7 +54,9 @@ public final class LineArtCache<K, V> {
 			Optional<V> result;
 			try {
 				result = builder.apply(key);
-			} catch (RuntimeException e) {
+			} catch (Throwable t) {
+				// Includes Errors (out of memory on a huge line, AWT failures): store "nothing" so the slot never stays stuck.
+				System.getLogger("skylyrics").log(System.Logger.Level.WARNING, "Sky Lyrics: could not draw a lyric line", t);
 				result = Optional.empty();
 			}
 			store(key, result, gen);
@@ -68,13 +70,15 @@ public final class LineArtCache<K, V> {
 				return;
 			}
 			entries.put(key, result);
-			while (entries.size() > capacity) {
-				Map.Entry<K, Optional<V>> eldest = entries.entrySet().iterator().next();
-				if (eldest.getValue() == null) {
-					break; // still building; never evict in-flight work
+			// Evict the least recently used finished entries; in-flight builds are skipped, never evicted.
+			var it = entries.entrySet().iterator();
+			while (entries.size() > capacity && it.hasNext()) {
+				Map.Entry<K, Optional<V>> e = it.next();
+				if (e.getValue() == null) {
+					continue;
 				}
-				entries.remove(eldest.getKey());
-				eldest.getValue().ifPresent(evicted::add);
+				it.remove();
+				e.getValue().ifPresent(evicted::add);
 			}
 		}
 		evicted.forEach(onEvict);
