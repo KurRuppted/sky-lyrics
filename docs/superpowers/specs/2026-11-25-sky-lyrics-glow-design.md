@@ -68,7 +68,7 @@ For each lyric line (and the fallback title, "♪", next/previous lines), a **Li
 - **Three pieces per line:**
   - **base** (one image per line): the line in the unsung color (glow theme default: white at about 60% opacity), with a soft dark shadow (blurred, about 25% black, offset slightly down) so it reads against bright sky.
   - **lit letters** (one image per line, same size and positions as base): the line in the sung color (glow default `#FFF3C4` cream-gold), with no glow. Each word is lit by drawing only its own box from this image. Letters never overlap the neighbouring word, so a tight crop is clean.
-  - **glow sprites** (one per word, packed into an atlas with each word's own padding): that word drawn in the glow color (default `#FFB347` warm gold), Gaussian-blurred (radius about 12% of the font size) and layered twice for a strong core. Each sprite has enough padding for its whole blur, so the glow fades to nothing at its own edges and spills softly over the spaces and neighbours without cutting their letters. *(Builder check: a glow cropped to the word box would end in a hard edge, the "sticker" anti-goal, so the glow is separate per word.)*
+  - **glow sprites** (one per word, packed into an atlas with each word's own padding): that word drawn in the glow color, as **four stacked blurs** matching the approved "Soft glow, closer up" mockup (`glow-v2`). Blur radii are about 13%, 35%, 74% and 130% of the font size, in colors `#FFE08A`, `#FFC24D`, `#FFA52E` and `#FF9A1F` (tight and bright to wide and deep). Add a faint dark drop shadow underneath so it holds up on a bright day sky. *(Owner: the first, subtler glow was hard to see; this stronger one "looks good".)* Each sprite has enough padding for its whole blur, so the glow fades to nothing at its own edges and spills softly over the spaces and neighbours without cutting their letters. *(Builder check: a glow cropped to the word box would end in a hard edge, the "sticker" anti-goal, so the glow is separate per word.)*
 - **Word boxes:** for every word, its box in the base/lit images and its sprite's rect in the glow atlas, so the renderer can light words individually. Word boundaries come from `Line.displayWords()` (Tunebox's timed words when present).
 - **Missing characters:** text is laid out in runs. Each run uses the theme font when it has every glyph, else Java's logical `SansSerif` font (which on Windows maps to system fonts covering Japanese, Chinese, Korean, symbols and "♪"). If neither can show a character, that line is drawn with the existing vanilla-font renderer (which falls back to unifont), and a warning is logged once per line. No large CJK font is bundled. *(Claude's call: keeps the jar small; non-Latin songs keep working.)*
 - **Romanized line:** gets its own small LineImage, base layer only (no word lighting, since the protocol has no word timing for it), at 0.5× the current line's size, in the same font and look.
@@ -89,14 +89,14 @@ For each lyric line (and the fallback title, "♪", next/previous lines), a **Li
 - **`glow` (default):**
   - Font: Nunito Black.
   - Unsung text: white at 60%, with a soft shadow.
-  - Sung text: `#FFF3C4`, with a `#FFB347` glow.
+  - Sung text: `#FFF3C4`, with the four-layer gold glow (`#FFE08A`, `#FFC24D`, `#FFA52E`, `#FF9A1F`).
 - **`festive`:**
   - Font: Playfair Display Bold Italic.
   - Unsung text: warm white at 60%.
   - Sung words alternate between **red** (`#FF4D5E` glow and text) and **green** (`#5FE08A` glow and text), by word index.
   - **Snow:** client-side particles drift down in a box around the stage, about 2× the text's width, from slightly above the text to 30 blocks below it. Spawn rate is modest (about 8 per second near the stage). It only runs while lyrics are showing and the player is within draw distance. It uses Minecraft's snowflake particle if 26.3 has a suitable one, else a tiny white particle.
 - **Custom colors override theme colors:**
-  - `sung` sets the sung text color, and the glow is derived from it (same hue, slightly deeper and more saturated).
+  - `sung` sets the sung text color, and the four glow layers are derived from it (the same hue, going from lighter on the tight layer to deeper and more saturated on the wide one, like the gold defaults).
   - `unsung` sets the unsung text color.
   - In festive, a custom `sung` color replaces the red/green alternation.
 
@@ -121,6 +121,7 @@ For each lyric line (and the fallback title, "♪", next/previous lines), a **Li
 ## Decided by the owner
 
 - The soft glow look first, and festive as an option after.
+- The glow strength from the `glow-v2` mockup. The font is Nunito Black (owner compared six fonts and kept it).
 - Approach 1: per-line images with a real glow.
 - Commands to change size and lyric colors. The current default letter size is fine.
 - Wrapping is fine as it is.
