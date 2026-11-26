@@ -85,23 +85,23 @@ public final class SkyLyricsRenderer {
 		void paint(ViewState v) {
 			Font.DisplayMode mode = cfg.alwaysVisible() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL;
 			Block prev = v.current() != null && cfg.showPrevious() && v.previous() != null
-					? block(v.previous().displayWords(), SIDE_SCALE, null, Colors.withAlpha(cfg.dimColor(), 1f - v.enterAlpha()))
+					? block(v.previous().displayWords(), SIDE_SCALE, null, Colors.withAlpha(cfg.unsungArgb(), 1f - v.enterAlpha()))
 					: null;
 			Block main;
 			if (v.current() != null) {
-				main = block(v.current().displayWords(), 1f, v.wordProgress(), Colors.withAlpha(cfg.currentColor(), v.enterAlpha()));
+				main = block(v.current().displayWords(), 1f, v.wordProgress(), Colors.withAlpha(cfg.sungArgb(), v.enterAlpha()));
 			} else if (v.fallbackText() != null) {
-				main = block(Line.splitWords(v.fallbackText()), 1f, null, cfg.currentColor());
+				main = block(Line.splitWords(v.fallbackText()), 1f, null, cfg.sungArgb());
 			} else if (v.instrumental()) {
-				main = block(List.of(NOTE), 1f, null, cfg.currentColor());
+				main = block(List.of(NOTE), 1f, null, cfg.sungArgb());
 			} else {
 				main = null;
 			}
 			Line cur = v.current();
 			Block roman = cur != null && cfg.showRomanized() && cur.romanized() != null && !cur.romanized().isBlank()
-					? block(Line.splitWords(cur.romanized()), ROMANIZED_SCALE, null, Colors.withAlpha(cfg.dimColor(), v.enterAlpha()))
+					? block(Line.splitWords(cur.romanized()), ROMANIZED_SCALE, null, Colors.withAlpha(cfg.unsungArgb(), v.enterAlpha()))
 					: null;
-			Block next = cfg.showNext() && v.next() != null ? block(v.next().displayWords(), SIDE_SCALE, null, cfg.dimColor()) : null;
+			Block next = cfg.showNext() && v.next() != null ? block(v.next().displayWords(), SIDE_SCALE, null, cfg.unsungArgb()) : null;
 
 			SkyLayout.Stack at = SkyLayout.stack(height(prev), height(main), height(roman), height(next), font.lineHeight, GAP_PX);
 			draw(prev, at.previousTop(), mode);
@@ -137,7 +137,7 @@ public final class SkyLyricsRenderer {
 			for (SkyLayout.Row row : b.rows()) {
 				float x = -SkyLayout.rowWidth(b.widths(), b.space(), row) / 2f;
 				for (int i = row.from(); i < row.to(); i++) {
-					int color = b.progress() == null ? b.color() : Colors.blend(cfg.dimColor(), b.color(), b.progress()[i]);
+					int color = b.progress() == null ? b.color() : Colors.blend(cfg.unsungArgb(), b.color(), b.progress()[i]);
 					if ((color >>> 24) > 3) {
 						out.submitText(pose, x, rowY, FormattedCharSequence.forward(b.words()[i], Style.EMPTY), false, mode,
 								LightCoordsUtil.FULL_BRIGHT, color, 0, 0);

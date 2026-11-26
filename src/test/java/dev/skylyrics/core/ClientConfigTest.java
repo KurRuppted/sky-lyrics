@@ -16,19 +16,62 @@ class ClientConfigTest {
 		assertEquals(5544, c.bridgePort());
 		assertEquals(512, c.maxDrawDistance());
 		assertFalse(c.alwaysVisible());
+		assertEquals(Theme.GLOW, c.themeOrDefault());
+		assertNull(c.sungColor());
 		assertTrue(Files.exists(f));
 	}
 
 	@Test
-	void defaultSungAndUnsungColorsAreClearlyDifferent() {
-		// Against a bright sky an alpha-only difference is invisible: the hue/brightness must differ, and both stay opaque.
-		int sung = ClientConfig.DEFAULTS.currentColor(), unsung = ClientConfig.DEFAULTS.dimColor();
-		int dr = ((sung >> 16) & 255) - ((unsung >> 16) & 255);
-		int dg = ((sung >> 8) & 255) - ((unsung >> 8) & 255);
-		int db = (sung & 255) - (unsung & 255);
-		assertTrue(Math.sqrt(dr * dr + dg * dg + db * db) > 120, "sung and unsung colors look alike");
-		assertEquals(0xFF, sung >>> 24);
-		assertEquals(0xFF, unsung >>> 24);
+	void glowDefaultsSeparateSungFromUnsung() {
+		// The glow carries most of the contrast; the text itself is cream-gold and opaque vs. translucent white.
+		ClientConfig c = ClientConfig.DEFAULTS;
+		assertEquals(0xFFFFF3C4, c.sungArgb());
+		assertEquals(0x9EFFFFFF, c.unsungArgb());
+		assertTrue((c.unsungArgb() >>> 24) < (c.sungArgb() >>> 24));
+	}
+
+	@Test
+	void customColorsOverrideTheTheme() {
+		ClientConfig c = ClientConfig.DEFAULTS.withSung(0xFFFF5555).withUnsung(0xFF55FFFF);
+		assertEquals(0xFFFF5555, c.sungArgb());
+		assertEquals(0xFF55FFFF, c.unsungArgb());
+		ClientConfig reset = c.withSung(null).withUnsung(null);
+		assertEquals(ClientConfig.DEFAULTS.sungArgb(), reset.sungArgb());
+	}
+
+	@Test
+	void withersChangeOneField() {
+		ClientConfig c = ClientConfig.DEFAULTS.withTextScale(1.5f).withTheme(Theme.FESTIVE);
+		assertEquals(1.5f, c.textScale());
+		assertEquals(Theme.FESTIVE, c.themeOrDefault());
+		assertEquals(5544, c.bridgePort());
+	}
+
+	@Test
+	void unknownThemeFallsBackToGlow() {
+		ClientConfig c = new ClientConfig(5544, 1f, "disco", null, null, true, true, true, false, 512);
+		assertEquals(Theme.GLOW, c.themeOrDefault());
+	}
+
+	@Test
+	void saveRoundTrips(@TempDir Path dir) {
+		Path f = dir.resolve("skylyrics-client.json");
+		ClientConfig c = ClientConfig.DEFAULTS.withTextScale(2f).withSung(0xFFFFAA00).withTheme(Theme.FESTIVE);
+		ClientConfig.save(f, c);
+		assertEquals(c, ClientConfig.load(f));
+	}
+
+	@Test
+	void migratesOldColorFields(@TempDir Path dir) throws Exception {
+		Path f = dir.resolve("skylyrics-client.json");
+		Files.writeString(f, "{\"bridgePort\":5545,\"textScale\":1.0,\"currentColor\":-14275,\"dimColor\":-4934476,"
+				+ "\"showPrevious\":true,\"showNext\":true,\"showRomanized\":true,\"alwaysVisible\":false,\"maxDrawDistance\":512.0}");
+		ClientConfig c = ClientConfig.load(f);
+		assertEquals(5545, c.bridgePort());
+		assertEquals(Theme.GLOW, c.themeOrDefault());
+		String rewritten = Files.readString(f);
+		assertTrue(rewritten.contains("\"theme\""), rewritten);
+		assertFalse(rewritten.contains("currentColor"), rewritten);
 	}
 
 	@Test
