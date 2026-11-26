@@ -9,6 +9,7 @@ import dev.skylyrics.core.PhraseColors;
 import dev.skylyrics.core.PhraseField;
 import dev.skylyrics.core.PhraseField.Phrase;
 import dev.skylyrics.core.SkyLayout;
+import dev.skylyrics.core.Typing;
 import dev.skylyrics.core.ViewState;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Walk mode, in Minecraft's own pixel font: each new lyric line becomes a phrase placed a few blocks ahead
  * of the player, alternating left and right ({@link PhraseField}). Its words pop in one at a time as
- * they're sung, the current word gold and earlier ones white; older phrases stay put (turning to face
+ * they're sung, typing out letter by letter: the current word gold and earlier ones white; older phrases stay put (turning to face
  * the player) in white.
  */
 public final class WalkRenderer {
@@ -90,7 +91,7 @@ public final class WalkRenderer {
 			pose.rotateDegrees(Axis.YP, -PhraseField.facingYaw(p, eye.x, eye.z)); // turns to face the viewer
 			pose.scale(pxToBlocks, -pxToBlocks, pxToBlocks);
 			int[] colors = PhraseColors.colors(words.size(), live ? v.wordProgress() : null, live, cfg.sungArgb(), cfg.festiveAlternate());
-			draw(ctx.submitNodeCollector(), pose, font, words, maxRowPx, live ? wordAlphas(words.size(), v) : null, colors, mode);
+			draw(ctx.submitNodeCollector(), pose, font, words, maxRowPx, live ? typedChars(words, v) : null, colors, mode);
 			pose.popPose();
 		}
 		WORDS.keySet().retainAll(alive);
@@ -123,51 +124,44 @@ public final class WalkRenderer {
 		return key;
 	}
 
-	/** Pop-in per word: a word appears during the first quarter of its sung time. Line-timed lines appear together. */
-	private static float[] wordAlphas(int count, ViewState v) {
-		float[] a = new float[count];
+	/**
+	 * Typewriter reveal: how many letters of each word are typed so far. A word types out while it's sung;
+	 * lines without word timing are shown whole.
+	 */
+	private static int[] typedChars(List<String> words, ViewState v) {
+		int[] n = new int[words.size()];
 		float[] wp = v.wordProgress();
-		boolean perWord = v.current() != null && wp.length == count && count > 0;
-		for (int i = 0; i < count; i++) {
-			a[i] = perWord ? Math.min(1f, wp[i] * 4f) : (v.current() != null ? v.enterAlpha() : 1f);
+		boolean perWord = v.current() != null && wp.length == n.length && n.length > 0;
+		for (int i = 0; i < n.length; i++) {
+			n[i] = perWord ? Typing.visibleChars(words.get(i), wp[i]) : words.get(i).length();
 		}
-		return a;
+		return n;
 	}
 
 	/**
-	 * Draws a phrase with its first row centred on the origin. {@code liveAlphas} null = a settled phrase,
-	 * every word shown. Otherwise each word fades and grows in as it's sung.
+	 * Draws a phrase with its first row centred on the origin. {@code typed} null = a settled phrase, every word
+	 * shown; otherwise only the typed letters of each word, growing rightward from the word's place.
 	 */
-	private static void draw(SubmitNodeCollector out, PoseStack pose, Font font, List<String> words, int maxRowPx, float[] liveAlphas,
+	private static void draw(SubmitNodeCollector out, PoseStack pose, Font font, List<String> words, int maxRowPx, int[] typed,
 			int[] colors, Font.DisplayMode mode) {
 		int[] widths = widths(font, words);
 		int space = font.width(" ");
 		float y = -font.lineHeight / 2f;
-		int i = 0;
 		for (SkyLayout.Row row : SkyLayout.wrap(widths, space, maxRowPx)) {
 			float x = -SkyLayout.rowWidth(widths, space, row) / 2f;
-			for (i = row.from(); i < row.to(); i++) {
-				float alpha = liveAlphas == null ? 1f : liveAlphas[i];
-				int rgb = colors[i]; // current word gold (or festive), earlier words white
-				int a = Math.round(((rgb >>> 24) & 255) * Math.max(0f, Math.min(1f, alpha)));
-				if (a > 3) {
-					float grow = liveAlphas == null ? 1f : 0.7f + 0.3f * alpha;
-					pose.pushPose();
-					pose.translate(x + widths[i] / 2f, y + font.lineHeight / 2f, 0);
-					pose.scale(grow, grow, 1f);
-					FormattedCharSequence text = FormattedCharSequence.forward(words.get(i), Style.EMPTY);
-					float tx = -widths[i] / 2f, ty = -font.lineHeight / 2f;
-					int color = (a << 24) | (rgb & 0xFFFFFF);
+			for (int i = row.from(); i < row.to(); i++) {
+				String word = words.get(i);
+				String shown = typed == null ? word : word.substring(0, typed[i]);
+				if (!shown.isEmpty()) {
+					int rgb = colors[i]; // current word gold (or festive), earlier words white
+					FormattedCharSequence text = FormattedCharSequence.forward(shown, Style.EMPTY);
 					if (mode == Font.DisplayMode.NORMAL) {
 						// Name-tag style: a faded copy shows through blocks, and the normal copy on top is full bright when nothing's in the way.
-						int faded = Math.round(a * THROUGH_BLOCKS_ALPHA);
-						if (faded > 3) {
-							out.submitText(pose, tx, ty, text, false, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT,
-									(faded << 24) | (rgb & 0xFFFFFF), 0, 0);
-						}
+						int faded = Math.round(((rgb >>> 24) & 255) * THROUGH_BLOCKS_ALPHA);
+						out.submitText(pose, x, y, text, false, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT,
+								(faded << 24) | (rgb & 0xFFFFFF), 0, 0);
 					}
-					out.submitText(pose, tx, ty, text, false, mode, LightCoordsUtil.FULL_BRIGHT, color, 0, 0);
-					pose.popPose();
+					out.submitText(pose, x, y, text, false, mode, LightCoordsUtil.FULL_BRIGHT, rgb, 0, 0);
 				}
 				x += widths[i] + space;
 			}
