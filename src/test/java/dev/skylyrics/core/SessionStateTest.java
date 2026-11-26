@@ -29,8 +29,19 @@ class SessionStateTest {
 	}
 
 	@Test
+	void messagesBeforeValidHelloIgnored() {
+		SessionState s = new SessionState();
+		s.accept(new TrackChanged(T1), 0);
+		s.accept(new LyricsUpdate(lyrics("t1")), 0);
+		s.accept(new Playback("t1", true, 3_500, 0), 0);
+		assertFalse(s.connected());
+		assertTrue(s.view(0).isEmpty());
+	}
+
+	@Test
 	void mismatchedLyricsNotShown() {
 		SessionState s = new SessionState();
+		s.accept(new Hello("tunebox", "1", 1), 0);
 		s.accept(new TrackChanged(T2), 0);
 		s.accept(new LyricsUpdate(lyrics("t1")), 0);
 		s.accept(new Playback("t2", true, 3_500, 0), 0);
@@ -42,6 +53,7 @@ class SessionStateTest {
 	@Test
 	void lyricsBeforeTrackDropped() {
 		SessionState s = new SessionState();
+		s.accept(new Hello("tunebox", "1", 1), 0);
 		s.accept(new LyricsUpdate(lyrics("t1")), 0);
 		s.accept(new TrackChanged(T1), 0);
 		s.accept(new Playback("t1", true, 3_500, 0), 0);
@@ -51,6 +63,7 @@ class SessionStateTest {
 	@Test
 	void playbackForOtherTrackIgnored() {
 		SessionState s = new SessionState();
+		s.accept(new Hello("tunebox", "1", 1), 0);
 		s.accept(new TrackChanged(T1), 0);
 		s.accept(new LyricsUpdate(lyrics("t1")), 0);
 		s.accept(new Playback("t1", false, 1_500, 0), 0);
@@ -61,6 +74,7 @@ class SessionStateTest {
 	@Test
 	void trackChangeClearsOldLyrics() {
 		SessionState s = new SessionState();
+		s.accept(new Hello("tunebox", "1", 1), 0);
 		s.accept(new TrackChanged(T1), 0);
 		s.accept(new LyricsUpdate(lyrics("t1")), 0);
 		s.accept(new Playback("t1", true, 3_500, 0), 0);
@@ -71,6 +85,7 @@ class SessionStateTest {
 	@Test
 	void nothingPlayingDrawsNothing() {
 		SessionState s = new SessionState();
+		s.accept(new Hello("tunebox", "1", 1), 0);
 		s.accept(new TrackChanged(T1), 0);
 		s.accept(new TrackChanged(null), 0);
 		assertTrue(s.view(0).isEmpty());

@@ -17,6 +17,10 @@ public final class SessionState {
 	private final SongClock clock = new SongClock();
 
 	public synchronized void accept(BridgeMessage message, long nowMs) {
+		// Until a protocol-1 hello arrives we can't trust what the other messages mean.
+		if (!connected && !(message instanceof Hello)) {
+			return;
+		}
 		switch (message) {
 			case Hello h -> connected = true;
 			case TrackChanged t -> {

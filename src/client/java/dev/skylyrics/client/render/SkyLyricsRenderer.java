@@ -85,23 +85,23 @@ public final class SkyLyricsRenderer {
 		void paint(ViewState v) {
 			Font.DisplayMode mode = cfg.alwaysVisible() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL;
 			Block prev = v.current() != null && cfg.showPrevious() && v.previous() != null
-					? block(v.previous().text(), SIDE_SCALE, null, Colors.withAlpha(cfg.dimColor(), 1f - v.enterAlpha()))
+					? block(v.previous().displayWords(), SIDE_SCALE, null, Colors.withAlpha(cfg.dimColor(), 1f - v.enterAlpha()))
 					: null;
 			Block main;
 			if (v.current() != null) {
-				main = block(v.current().text(), 1f, v.wordProgress(), Colors.withAlpha(cfg.currentColor(), v.enterAlpha()));
+				main = block(v.current().displayWords(), 1f, v.wordProgress(), Colors.withAlpha(cfg.currentColor(), v.enterAlpha()));
 			} else if (v.fallbackText() != null) {
-				main = block(v.fallbackText(), 1f, null, cfg.currentColor());
+				main = block(Line.splitWords(v.fallbackText()), 1f, null, cfg.currentColor());
 			} else if (v.instrumental()) {
-				main = block(NOTE, 1f, null, cfg.currentColor());
+				main = block(List.of(NOTE), 1f, null, cfg.currentColor());
 			} else {
 				main = null;
 			}
 			Line cur = v.current();
 			Block roman = cur != null && cfg.showRomanized() && cur.romanized() != null && !cur.romanized().isBlank()
-					? block(cur.romanized(), ROMANIZED_SCALE, null, Colors.withAlpha(cfg.dimColor(), v.enterAlpha()))
+					? block(Line.splitWords(cur.romanized()), ROMANIZED_SCALE, null, Colors.withAlpha(cfg.dimColor(), v.enterAlpha()))
 					: null;
-			Block next = cfg.showNext() && v.next() != null ? block(v.next().text(), SIDE_SCALE, null, cfg.dimColor()) : null;
+			Block next = cfg.showNext() && v.next() != null ? block(v.next().displayWords(), SIDE_SCALE, null, cfg.dimColor()) : null;
 
 			List<Block> stack = java.util.stream.Stream.of(prev, main, roman, next).filter(java.util.Objects::nonNull).toList();
 			float total = 0;
@@ -116,8 +116,8 @@ public final class SkyLyricsRenderer {
 			}
 		}
 
-		private Block block(String text, float scale, float[] wordProgress, int color) {
-			String[] words = text.trim().split("\\s+");
+		private Block block(List<String> wordList, float scale, float[] wordProgress, int color) {
+			String[] words = wordList.toArray(new String[0]);
 			int[] widths = new int[words.length];
 			for (int i = 0; i < words.length; i++) {
 				widths[i] = font.width(words[i]);
