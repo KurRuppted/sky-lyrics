@@ -20,6 +20,18 @@ class ClientConfigTest {
 	}
 
 	@Test
+	void defaultSungAndUnsungColorsAreClearlyDifferent() {
+		// Against a bright sky an alpha-only difference is invisible: the hue/brightness must differ, and both stay opaque.
+		int sung = ClientConfig.DEFAULTS.currentColor(), unsung = ClientConfig.DEFAULTS.dimColor();
+		int dr = ((sung >> 16) & 255) - ((unsung >> 16) & 255);
+		int dg = ((sung >> 8) & 255) - ((unsung >> 8) & 255);
+		int db = (sung & 255) - (unsung & 255);
+		assertTrue(Math.sqrt(dr * dr + dg * dg + db * db) > 120, "sung and unsung colors look alike");
+		assertEquals(0xFF, sung >>> 24);
+		assertEquals(0xFF, unsung >>> 24);
+	}
+
+	@Test
 	void readsOwnerEdits(@TempDir Path dir) throws Exception {
 		Path f = dir.resolve("skylyrics-client.json");
 		ClientConfig.load(f);

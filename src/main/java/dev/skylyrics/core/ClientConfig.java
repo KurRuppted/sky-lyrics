@@ -9,7 +9,8 @@ import java.nio.file.Path;
 /** Client settings in {@code config/skylyrics-client.json}. Colors are ARGB. */
 public record ClientConfig(int bridgePort, float textScale, int currentColor, int dimColor, boolean showPrevious,
 		boolean showNext, boolean showRomanized, boolean alwaysVisible, double maxDrawDistance) {
-	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, 0xFFFFFFFF, 0x99FFFFFF, true, true, true, false, 512);
+	/** Sung words gold, unsung and side lines light gray (like Tunebox's default white/gold). */
+	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, 0xFFFFC83D, 0xFFB4B4B4, true, true, true, false, 512);
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	/** Reads the file, writing defaults if it is missing. A broken or out-of-range file gives defaults and is left as is. */

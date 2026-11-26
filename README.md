@@ -40,7 +40,7 @@ If Tunebox isn't running when you join, you'll see one chat message:
 |---|---|---|
 | `bridgePort` | `5544` | Port of the Tunebox bridge on this PC |
 | `textScale` | `1.0` | Text size (1.0 = 8-block-tall letters) |
-| `currentColor` / `dimColor` | white / faded white | ARGB colors as numbers |
+| `currentColor` / `dimColor` | gold / light gray | Sung words / unsung words and side lines (ARGB numbers) |
 | `showPrevious` / `showNext` / `showRomanized` | `true` | Extra lines around the current one |
 | `alwaysVisible` | `false` | Draw through blocks |
 | `maxDrawDistance` | `512` | Don't draw when further than this many blocks |
