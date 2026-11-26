@@ -22,12 +22,17 @@ class ClientConfigTest {
 	}
 
 	@Test
-	void glowDefaultsSeparateSungFromUnsung() {
-		// The glow carries most of the contrast; the text itself is cream-gold and opaque vs. translucent white.
+	void pixelDefaultsAreClearlyDifferent() {
+		// Plain pixel text has no glow, so sung and unsung must differ in color itself (gold vs light gray), both opaque.
 		ClientConfig c = ClientConfig.DEFAULTS;
-		assertEquals(0xFFFFF3C4, c.sungArgb());
-		assertEquals(0x9EFFFFFF, c.unsungArgb());
-		assertTrue((c.unsungArgb() >>> 24) < (c.sungArgb() >>> 24));
+		assertEquals(0xFFFFC83D, c.sungArgb());
+		assertEquals(0xFFB4B4B4, c.unsungArgb());
+		assertTrue(rgbDistance(c.sungArgb(), c.unsungArgb()) > 120);
+	}
+
+	private static double rgbDistance(int a, int b) {
+		int dr = ((a >> 16) & 255) - ((b >> 16) & 255), dg = ((a >> 8) & 255) - ((b >> 8) & 255), db = (a & 255) - (b & 255);
+		return Math.sqrt(dr * dr + dg * dg + db * db);
 	}
 
 	@Test
@@ -50,7 +55,7 @@ class ClientConfigTest {
 	@Test
 	void festiveUsesWarmWhiteAndAlternatesUnlessCustom() {
 		ClientConfig f = ClientConfig.DEFAULTS.withTheme(Theme.FESTIVE);
-		assertEquals(0x9EFFF6E0, f.unsungArgb());
+		assertEquals(0xFFE8DCC8, f.unsungArgb());
 		assertTrue(f.festiveAlternate());
 		assertFalse(f.withSung(0xFF5555FF).festiveAlternate());
 		assertFalse(ClientConfig.DEFAULTS.festiveAlternate());

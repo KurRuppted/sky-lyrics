@@ -2,7 +2,7 @@ package dev.skylyrics.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.skylyrics.SkyLyrics;
-import dev.skylyrics.client.render.GlowRenderer;
+
 import dev.skylyrics.client.render.SkyLyricsRenderer;
 import dev.skylyrics.client.render.SnowEffect;
 import dev.skylyrics.client.render.WalkRenderer;
@@ -130,11 +130,9 @@ public class SkyLyricsClient implements ClientModInitializer {
 			ticksSinceJoin = 0;
 		});
 		setOnSettingsChanged(() -> {
-			GlowRenderer.clear();
 			WalkRenderer.clear();
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
-			GlowRenderer.clear();
 			WalkRenderer.clear();
 			if (bridge != null) {
 				bridge.stop();

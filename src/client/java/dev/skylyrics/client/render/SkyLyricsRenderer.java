@@ -42,14 +42,14 @@ public final class SkyLyricsRenderer {
 	private SkyLyricsRenderer() {
 	}
 
-	/** Uses the smooth glowing renderer, or this pixel-font one when Java2D or the bundled fonts are unavailable. */
+	/**
+	 * Lyrics are drawn in Minecraft's own pixel font (owner's choice): walk mode around the player, or this
+	 * renderer at the sky stage. The smooth glow renderer ({@link GlowRenderer}) is kept but not used.
+	 */
 	public static void register() {
-		boolean glow = GlowRenderer.available();
 		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
-			if (glow && SkyLyricsClient.config().modeOrDefault() == Mode.WALK) {
+			if (SkyLyricsClient.config().modeOrDefault() == Mode.WALK) {
 				WalkRenderer.render(ctx);
-			} else if (glow) {
-				GlowRenderer.render(ctx);
 			} else {
 				render(ctx);
 			}

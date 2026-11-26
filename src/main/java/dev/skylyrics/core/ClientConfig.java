@@ -14,10 +14,11 @@ import java.nio.file.Path;
 public record ClientConfig(int bridgePort, float textScale, String theme, String mode, Integer sungColor, Integer unsungColor,
 		boolean showPrevious, boolean showNext, boolean showRomanized, boolean alwaysVisible, double maxDrawDistance) {
 	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, Theme.GLOW.id(), Mode.WALK.id(), null, null, true, true, true, false, 512);
-	/** Unsung text: white at about 62%, so the glow on sung words carries the contrast. */
-	static final int DEFAULT_UNSUNG = 0x9EFFFFFF;
-	/** Festive unsung text: warm white at about 62%. */
-	static final int FESTIVE_UNSUNG = 0x9EFFF6E0;
+	/** Plain pixel text: sung words gold, unsung light gray (no glow, so the colors themselves must differ). */
+	static final int DEFAULT_SUNG = 0xFFFFC83D;
+	static final int DEFAULT_UNSUNG = 0xFFB4B4B4;
+	/** Festive unsung text: warm light gray. */
+	static final int FESTIVE_UNSUNG = 0xFFE8DCC8;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	public Theme themeOrDefault() {
@@ -25,7 +26,7 @@ public record ClientConfig(int bridgePort, float textScale, String theme, String
 	}
 
 	public int sungArgb() {
-		return sungColor != null ? sungColor : GlowPalette.DEFAULT_SUNG;
+		return sungColor != null ? sungColor : DEFAULT_SUNG;
 	}
 
 	public int unsungArgb() {

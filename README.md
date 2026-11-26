@@ -25,22 +25,22 @@ Players without the mod can still join. They just won't see the lyrics.
 | `/lyrics stage remove` | same | Removes the stage |
 | `/lyrics hide` | each player | Hides or shows the sky lyrics for you only |
 | `/lyrics size <0.25–4>` | each player | Text size for you (1 = normal) |
-| `/lyrics color sung <color>` | each player | Color of words as they're sung (and their glow) |
+| `/lyrics color sung <color>` | each player | Color of words as they're sung |
 | `/lyrics color unsung <color>` | each player | Color of words not sung yet |
 | `/lyrics color reset` | each player | Back to the theme's colors |
-| `/lyrics theme glow\|festive` | each player | `glow`: smooth gold glow (default). `festive`: italic letters, red and green glow, and snow |
+| `/lyrics theme glow\|festive` | each player | `glow` (default): sung words gold. `festive`: sung words alternate red and green, with snow falling |
 
 Colors are Minecraft's names (`gold`, `aqua`, `light_purple`… with tab completion) or hex codes like `#FF66CC`.
 Personal settings are saved on your own PC and only change what you see.
 
 In **walk mode**, each lyric line appears about 5 blocks ahead of you, a little to the left or right
-(alternating). Its words pop in one by one as they're sung, with the glow. Phrases stay where they
+(alternating). Its words pop in one by one as they're sung. Phrases stay where they
 appeared and turn to face you, so you can walk past or through them. At most two phrases are up at
 once (a new one removes the oldest), and they disappear once you're 64 blocks away. A new phrase also
 replaces an old one if they would overlap. Each player sees their own phrases.
 
-In **sky mode**, each line appears at its own spot around the sky stage, glowing word by word,
-and the previous line fades out where it was.
+In **sky mode**, the lyrics appear at the shared stage in the sky, with the current line in the middle,
+the previous line above it and the next line below.
 
 There's also a **Show or hide sky lyrics** key in Controls, under Sky Lyrics. It's unbound by default.
 
@@ -76,11 +76,9 @@ If Tunebox isn't running when you join, you'll see one chat message:
 
 ## Fonts
 
-The smooth lyrics use two fonts bundled with the mod, both under the SIL Open Font License
-(see `src/main/resources/assets/skylyrics/fonts/`): Nunito Black, and "Sky Festive Serif",
-a Bold Italic instance of Playfair Display renamed as its license requires. Text the fonts
-can't show (Japanese, Korean, symbols) uses your system's fonts. If Java's 2D graphics aren't
-available, the mod falls back to Minecraft's pixel font.
+Lyrics are drawn in Minecraft's own pixel font. The project also contains an unused smooth-glow renderer
+and two bundled fonts under the SIL Open Font License (`src/main/resources/assets/skylyrics/fonts/`), kept
+so that look can come back as an option later.
 
 ## Developing
 
