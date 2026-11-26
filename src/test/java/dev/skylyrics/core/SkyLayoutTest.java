@@ -72,4 +72,22 @@ class SkyLayoutTest {
 		assertEquals(-4.5f, s.mainTop(), 1e-6);
 		assertEquals(-4.5f, s.nextTop(), 1e-6);
 	}
+
+	@Test
+	void consecutiveLinesGetDifferentSlots() {
+		for (int i = 0; i < 12; i++) {
+			assertFalse(java.util.Arrays.equals(SkyLayout.slot(i), SkyLayout.slot(i + 1)), "line " + i);
+		}
+	}
+
+	@Test
+	void slotsRepeatEverySixLinesAndStayNearTheStage() {
+		assertArrayEquals(SkyLayout.slot(0), SkyLayout.slot(6));
+		assertArrayEquals(new float[] { 0, 8 }, SkyLayout.slot(0));
+		assertArrayEquals(SkyLayout.slot(0), SkyLayout.slot(-1), "no current line uses the top slot");
+		for (int i = 0; i < 6; i++) {
+			float[] s = SkyLayout.slot(i);
+			assertTrue(Math.abs(s[0]) <= 22 && Math.abs(s[1]) <= 12);
+		}
+	}
 }

@@ -123,4 +123,13 @@ class LyricsViewTest {
 		assertNull(v.fallbackText());
 		assertFalse(v.instrumental());
 	}
+
+	@Test
+	void reportsCurrentLineIndex() {
+		assertEquals(1, LyricsView.at(TRACK, fixture(0), 3_500).currentIndex());
+		assertEquals(0, LyricsView.at(TRACK, fixture(0), 1_400).currentIndex());
+		assertEquals(-1, LyricsView.at(TRACK, fixture(0), 500).currentIndex());
+		assertEquals(-1, LyricsView.at(TRACK, fixture(0), 6_000).currentIndex());
+		assertEquals(-1, LyricsView.at(null, fixture(0), 1_500).currentIndex());
+	}
 }

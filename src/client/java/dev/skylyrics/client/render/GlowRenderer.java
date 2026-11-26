@@ -39,7 +39,6 @@ public final class GlowRenderer {
 	static final float ROW_BLOCKS = 8f;
 	/** Nunito's ascent + descent per font size, used to size rows before the art exists. */
 	static final float ROW_EM = 1.364f;
-	static final float SIDE = 0.6f;
 	static final float ROMANIZED = 0.5f;
 	static final float MAX_ROW_BLOCKS = 60f;
 	static final float GAP_EM = 0.12f;
@@ -112,13 +111,15 @@ public final class GlowRenderer {
 			return new LineSpec(words, FONT_PX * scale, maxRowPx, cfg.themeOrDefault(), cfg.sungArgb(), cfg.unsungArgb(), lit);
 		}
 
+		/**
+		 * Scattered layout: only the current line, at its own spot around the stage (line n uses slot n mod 6),
+		 * with its first row centred on the spot. The previous line fades out and drifts up at its own spot.
+		 */
 		void paint(ViewState v) {
 			Line cur = v.current();
 			LineSpec mainSpec;
-			float[] progress = null;
 			if (cur != null) {
 				mainSpec = spec(cur.displayWords(), 1f, true);
-				progress = v.wordProgress();
 			} else if (v.fallbackText() != null) {
 				mainSpec = spec(Line.splitWords(v.fallbackText()), 1f, true);
 			} else if (v.instrumental()) {
@@ -126,31 +127,48 @@ public final class GlowRenderer {
 			} else {
 				mainSpec = null;
 			}
-			LineSpec prevSpec = cur != null && cfg.showPrevious() && v.previous() != null ? spec(v.previous().displayWords(), SIDE, false) : null;
+			LineSpec prevSpec = cur != null && cfg.showPrevious() && v.previous() != null ? spec(v.previous().displayWords(), 1f, true) : null;
 			LineSpec romanSpec = cur != null && cfg.showRomanized() && cur.romanized() != null && !cur.romanized().isBlank()
 					? spec(Line.splitWords(cur.romanized()), ROMANIZED, false) : null;
-			LineSpec nextSpec = cfg.showNext() && v.next() != null ? spec(v.next().displayWords(), SIDE, false) : null;
 			if (v.next() != null) {
 				CACHE.prefetch(spec(v.next().displayWords(), 1f, true)); // ready before it becomes current
 			}
 
-			Optional<LineArt> main = get(mainSpec), prev = get(prevSpec), roman = get(romanSpec), next = get(nextSpec);
-			float gap = GAP_EM * FONT_PX;
-			SkyLayout.Stack at = SkyLayout.stack(textHeight(prev), textHeight(main), textHeight(roman), textHeight(next), rowPx, gap);
 			boolean xray = cfg.alwaysVisible();
 			float enter = cur != null ? v.enterAlpha() : 1f;
+			float gap = GAP_EM * FONT_PX;
 
-			prev.ifPresent(a -> drawBase(a, at.previousTop() - 0.3f * rowPx * enter, 1f - enter, xray));
-			main.ifPresent(a -> {
-				drawBase(a, at.mainTop(), enter, xray);
-				drawLit(a, at.mainTop(), enter, progressFor(a, v, mainSpec, cur), xray);
+			get(prevSpec).ifPresent(a -> {
+				float[] at = spot(v.currentIndex() - 1);
+				float top = at[1] - a.rowHeightPx() / 2f - 0.3f * rowPx * enter;
+				drawBase(a, at[0], top, 1f - enter, xray);
+				drawLit(a, at[0], top, 1f - enter, allLit(a), xray);
 			});
-			roman.ifPresent(a -> drawBase(a, at.romanizedTop(), enter, xray));
-			next.ifPresent(a -> drawBase(a, at.nextTop(), 1f, xray));
+			Optional<LineArt> main = get(mainSpec);
+			main.ifPresent(a -> {
+				float[] at = spot(cur != null ? v.currentIndex() : -1);
+				float top = at[1] - a.rowHeightPx() / 2f;
+				drawBase(a, at[0], top, enter, xray);
+				drawLit(a, at[0], top, enter, progressFor(a, v, cur), xray);
+				get(romanSpec).ifPresent(r -> drawBase(r, at[0], top + a.rows() * a.rowHeightPx() + gap, enter, xray));
+			});
+		}
+
+		/** A slot's centre in art pixels (y down). Slots are in blocks at size 1, so they scale with /lyrics size. */
+		private float[] spot(int lineIndex) {
+			float[] b = SkyLayout.slot(lineIndex);
+			float pxPerBlock = rowPx / ROW_BLOCKS;
+			return new float[] { b[0] * pxPerBlock, -b[1] * pxPerBlock };
+		}
+
+		private static float[] allLit(LineArt a) {
+			float[] p = new float[a.words().size()];
+			java.util.Arrays.fill(p, 1f);
+			return p;
 		}
 
 		/** Per-word glow alpha: a word lights during the first quarter of its sung time. Lines without word timing light together. */
-		private float[] progressFor(LineArt art, ViewState v, LineSpec mainSpec, Line cur) {
+		private float[] progressFor(LineArt art, ViewState v, Line cur) {
 			float[] p = new float[art.words().size()];
 			float[] wp = v.wordProgress();
 			boolean perWord = cur != null && wp.length == p.length && wp.length > 0;
@@ -164,26 +182,22 @@ public final class GlowRenderer {
 			return spec == null ? Optional.empty() : CACHE.get(spec);
 		}
 
-		private static float textHeight(Optional<LineArt> a) {
-			return a.map(art -> art.rows() * art.rowHeightPx()).orElse(0f);
-		}
-
-		/** Draws the whole base picture so its text (not its padding) starts at {@code top}, centred horizontally. */
-		private void drawBase(LineArt a, float top, float alpha, boolean xray) {
+		/** Draws the whole base picture centred on {@code cx}, with its text (not its padding) starting at {@code top}. */
+		private void drawBase(LineArt a, float cx, float top, float alpha, boolean xray) {
 			if (alpha <= 0.004f) {
 				return;
 			}
 			float w = a.base().getWidth(), h = a.base().getHeight();
-			float x0 = -w / 2f, y0 = top - a.padPx();
+			float x0 = cx - w / 2f, y0 = top - a.padPx();
 			quad(LineTextures.texture(a, LineTextures.Layer.BASE), xray, x0, y0, x0 + w, y0 + h, 0, 0, 1, 1, alpha);
 		}
 
-		private void drawLit(LineArt a, float top, float lineAlpha, float[] wordAlpha, boolean xray) {
+		private void drawLit(LineArt a, float cx, float top, float lineAlpha, float[] wordAlpha, boolean xray) {
 			if (a.litLetters() == null || lineAlpha <= 0.004f) {
 				return;
 			}
 			float W = a.base().getWidth(), H = a.base().getHeight();
-			float ox = -W / 2f, oy = top - a.padPx();
+			float ox = cx - W / 2f, oy = top - a.padPx();
 			float aw = a.glowAtlas().getWidth(), ah = a.glowAtlas().getHeight();
 			float inv = 1f / a.glowScale();
 			Identifier glow = LineTextures.texture(a, LineTextures.Layer.GLOW);

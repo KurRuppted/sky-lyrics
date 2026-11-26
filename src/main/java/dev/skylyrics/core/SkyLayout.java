@@ -56,6 +56,17 @@ public final class SkyLayout {
 		return w;
 	}
 
+	/**
+	 * Where each lyric line appears around the stage, in blocks at text size 1 (x right, y up).
+	 * A loose ring: above, left, right, lower left, upper right, just below.
+	 */
+	private static final float[][] SLOTS = { { 0, 8 }, { -22, -4 }, { 20, -1 }, { -12, -12 }, { 14, 12 }, { 0, -7 } };
+
+	/** The spot for line {@code lineIndex} of the song; -1 (no current line) uses the top spot. */
+	public static float[] slot(int lineIndex) {
+		return SLOTS[Math.floorMod(Math.max(0, lineIndex), SLOTS.length)].clone();
+	}
+
 	/** Top edges (y grows downward) of each piece of the lyrics stack. */
 	public record Stack(float previousTop, float mainTop, float romanizedTop, float nextTop) {
 	}

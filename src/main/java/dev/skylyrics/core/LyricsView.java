@@ -16,25 +16,25 @@ public final class LyricsView {
 			return ViewState.EMPTY;
 		}
 		if (lyrics != null && lyrics.state() == Lyrics.State.INSTRUMENTAL) {
-			return new ViewState(null, null, null, new float[0], 1f, true, null);
+			return new ViewState(null, null, null, new float[0], 1f, true, null, -1);
 		}
 		if (lyrics == null || lyrics.state() != Lyrics.State.SYNCED || lyrics.lines().isEmpty()) {
-			return new ViewState(null, null, null, new float[0], 1f, false, fallback(track));
+			return new ViewState(null, null, null, new float[0], 1f, false, fallback(track), -1);
 		}
 		List<Line> lines = lyrics.lines();
 		int i = lastStartedAtOrBefore(lines, pos);
 		if (i < 0) {
 			Line first = lines.get(0);
-			return new ViewState(null, null, first, new float[0], 0f, first.startMs() - pos > GAP_MS, null);
+			return new ViewState(null, null, first, new float[0], 0f, first.startMs() - pos > GAP_MS, null, -1);
 		}
 		Line line = lines.get(i);
 		Line prev = i > 0 ? lines.get(i - 1) : null;
 		Line next = i + 1 < lines.size() ? lines.get(i + 1) : null;
 		if (pos >= line.endMs() && (next == null || next.startMs() - pos > GAP_MS)) {
-			return new ViewState(line, null, next, new float[0], 0f, true, null);
+			return new ViewState(line, null, next, new float[0], 0f, true, null, -1);
 		}
 		float alpha = clamp((pos - line.startMs()) / FADE_MS);
-		return new ViewState(prev, line, next, progress(lyrics.timing(), line, pos), alpha, false, null);
+		return new ViewState(prev, line, next, progress(lyrics.timing(), line, pos), alpha, false, null, i);
 	}
 
 	private static int lastStartedAtOrBefore(List<Line> lines, long pos) {
