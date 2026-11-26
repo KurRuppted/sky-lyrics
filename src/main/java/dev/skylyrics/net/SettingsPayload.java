@@ -6,8 +6,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server to client: the player changed one of their own lyric settings with a /lyrics command. */
-public record SettingsPayload(Kind kind, float size, int color, String theme) implements CustomPacketPayload {
-	public enum Kind { SIZE, SUNG, UNSUNG, RESET, THEME }
+public record SettingsPayload(Kind kind, float size, int color, String name) implements CustomPacketPayload {
+	public enum Kind { SIZE, SUNG, UNSUNG, RESET, THEME, MODE }
 
 	public static final CustomPacketPayload.Type<SettingsPayload> TYPE = new CustomPacketPayload.Type<>(SkyLyrics.id("settings"));
 
@@ -16,7 +16,7 @@ public record SettingsPayload(Kind kind, float size, int color, String theme) im
 				buf.writeEnum(p.kind());
 				buf.writeFloat(p.size());
 				buf.writeInt(p.color());
-				buf.writeUtf(p.theme());
+				buf.writeUtf(p.name());
 			},
 			buf -> new SettingsPayload(buf.readEnum(Kind.class), buf.readFloat(), buf.readInt(), buf.readUtf()));
 
@@ -38,6 +38,10 @@ public record SettingsPayload(Kind kind, float size, int color, String theme) im
 
 	public static SettingsPayload theme(String id) {
 		return new SettingsPayload(Kind.THEME, 0, 0, id);
+	}
+
+	public static SettingsPayload mode(String id) {
+		return new SettingsPayload(Kind.MODE, 0, 0, id);
 	}
 
 	@Override

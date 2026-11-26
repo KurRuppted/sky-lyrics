@@ -57,8 +57,15 @@ class ClientConfigTest {
 	}
 
 	@Test
+	void walkModeIsTheDefaultAndSwitches() {
+		assertEquals(Mode.WALK, ClientConfig.DEFAULTS.modeOrDefault());
+		assertEquals(Mode.SKY, ClientConfig.DEFAULTS.withMode(Mode.SKY).modeOrDefault());
+		assertEquals(Mode.WALK, new ClientConfig(5544, 1f, "glow", "teleport", null, null, true, true, true, false, 512).modeOrDefault());
+	}
+
+	@Test
 	void unknownThemeFallsBackToGlow() {
-		ClientConfig c = new ClientConfig(5544, 1f, "disco", null, null, true, true, true, false, 512);
+		ClientConfig c = new ClientConfig(5544, 1f, "disco", "walk", null, null, true, true, true, false, 512);
 		assertEquals(Theme.GLOW, c.themeOrDefault());
 	}
 
@@ -80,6 +87,8 @@ class ClientConfigTest {
 		assertEquals(Theme.GLOW, c.themeOrDefault());
 		String rewritten = Files.readString(f);
 		assertTrue(rewritten.contains("\"theme\""), rewritten);
+		assertTrue(rewritten.contains("\"mode\""), rewritten);
+		assertEquals(Mode.WALK, c.modeOrDefault());
 		assertFalse(rewritten.contains("currentColor"), rewritten);
 	}
 

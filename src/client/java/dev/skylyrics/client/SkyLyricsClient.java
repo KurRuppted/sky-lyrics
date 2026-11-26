@@ -9,6 +9,7 @@ import dev.skylyrics.core.ClientConfig;
 import dev.skylyrics.core.SessionState;
 import dev.skylyrics.core.Stage;
 import dev.skylyrics.core.ColorNames;
+import dev.skylyrics.core.Mode;
 import dev.skylyrics.core.Theme;
 import dev.skylyrics.net.SettingsPayload;
 import dev.skylyrics.net.StagePayload;
@@ -91,9 +92,14 @@ public class SkyLyricsClient implements ClientModInitializer {
 				reply = "Lyrics colors reset.";
 			}
 			case THEME -> {
-				Theme t = Theme.byId(p.theme()).orElse(Theme.GLOW);
+				Theme t = Theme.byId(p.name()).orElse(Theme.GLOW);
 				config = config.withTheme(t);
 				reply = "Lyrics theme set to " + t.id() + ".";
+			}
+			case MODE -> {
+				Mode m = Mode.byId(p.name()).orElse(Mode.WALK);
+				config = config.withMode(m);
+				reply = m == Mode.WALK ? "Lyrics mode set to walk: lyrics appear around you." : "Lyrics mode set to sky: lyrics appear at the stage.";
 			}
 			default -> reply = "";
 		}

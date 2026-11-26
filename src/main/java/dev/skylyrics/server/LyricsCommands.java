@@ -9,6 +9,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.skylyrics.core.ColorNames;
+import dev.skylyrics.core.Mode;
 import dev.skylyrics.core.ServerConfig;
 import dev.skylyrics.core.Stage;
 import dev.skylyrics.core.Theme;
@@ -57,6 +58,10 @@ public final class LyricsCommands {
 		for (Theme t : Theme.values()) {
 			theme.then(literal(t.id()).executes(ctx -> send(ctx, SettingsPayload.theme(t.id()))));
 		}
+		LiteralArgumentBuilder<CommandSourceStack> mode = literal("mode");
+		for (Mode m : Mode.values()) {
+			mode.then(literal(m.id()).executes(ctx -> send(ctx, SettingsPayload.mode(m.id()))));
+		}
 		dispatcher.register(literal("lyrics")
 				.then(literal("stage")
 						.requires(src -> !config.get().opsOnly() || src.permissions().hasPermission(Permissions.COMMANDS_MODERATOR))
@@ -69,7 +74,8 @@ public final class LyricsCommands {
 						.then(literal("sung").then(colorArgument(SettingsPayload::sung)))
 						.then(literal("unsung").then(colorArgument(SettingsPayload::unsung)))
 						.then(literal("reset").executes(ctx -> send(ctx, SettingsPayload.reset()))))
-				.then(theme));
+				.then(theme)
+				.then(mode));
 	}
 
 	private static RequiredArgumentBuilder<CommandSourceStack, String> colorArgument(Function<Integer, SettingsPayload> make) {

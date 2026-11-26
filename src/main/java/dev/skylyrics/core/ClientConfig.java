@@ -11,9 +11,9 @@ import java.nio.file.Path;
  * Client settings in {@code config/skylyrics-client.json}. {@code sungColor} and {@code unsungColor}
  * are ARGB overrides; null means "use the theme's colors".
  */
-public record ClientConfig(int bridgePort, float textScale, String theme, Integer sungColor, Integer unsungColor,
+public record ClientConfig(int bridgePort, float textScale, String theme, String mode, Integer sungColor, Integer unsungColor,
 		boolean showPrevious, boolean showNext, boolean showRomanized, boolean alwaysVisible, double maxDrawDistance) {
-	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, Theme.GLOW.id(), null, null, true, true, true, false, 512);
+	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, Theme.GLOW.id(), Mode.WALK.id(), null, null, true, true, true, false, 512);
 	/** Unsung text: white at about 62%, so the glow on sung words carries the contrast. */
 	static final int DEFAULT_UNSUNG = 0x9EFFFFFF;
 	/** Festive unsung text: warm white at about 62%. */
@@ -41,19 +41,27 @@ public record ClientConfig(int bridgePort, float textScale, String theme, Intege
 	}
 
 	public ClientConfig withTextScale(float scale) {
-		return new ClientConfig(bridgePort, scale, theme, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, scale, theme, mode, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
 	}
 
 	public ClientConfig withSung(Integer argb) {
-		return new ClientConfig(bridgePort, textScale, theme, argb, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, textScale, theme, mode, argb, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
 	}
 
 	public ClientConfig withUnsung(Integer argb) {
-		return new ClientConfig(bridgePort, textScale, theme, sungColor, argb, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, textScale, theme, mode, sungColor, argb, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+	}
+
+	public ClientConfig withMode(Mode m) {
+		return new ClientConfig(bridgePort, textScale, theme, m.id(), sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+	}
+
+	public Mode modeOrDefault() {
+		return Mode.byId(mode).orElse(Mode.WALK);
 	}
 
 	public ClientConfig withTheme(Theme t) {
-		return new ClientConfig(bridgePort, textScale, t.id(), sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, textScale, t.id(), mode, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
 	}
 
 	/** Reads the file, writing defaults if missing and rewriting it when it uses old field names. A broken file gives defaults and is left as is. */
@@ -71,7 +79,10 @@ public record ClientConfig(int bridgePort, float textScale, String theme, Intege
 			if (c.theme() == null) {
 				c = c.withTheme(Theme.GLOW);
 			}
-			if (json.contains("\"currentColor\"") || json.contains("\"dimColor\"") || !json.contains("\"theme\"")) {
+			if (c.mode() == null) {
+				c = c.withMode(Mode.WALK);
+			}
+			if (json.contains("\"currentColor\"") || json.contains("\"dimColor\"") || !json.contains("\"theme\"") || !json.contains("\"mode\"")) {
 				save(file, c);
 			}
 			return c;

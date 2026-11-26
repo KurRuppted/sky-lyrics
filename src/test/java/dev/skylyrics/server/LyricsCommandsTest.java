@@ -33,7 +33,7 @@ class LyricsCommandsTest {
 	@Test
 	void settingsSubcommandsParse() {
 		for (String cmd : new String[] { "lyrics size 1.5", "lyrics color sung gold", "lyrics color unsung #FF66CC",
-				"lyrics color reset", "lyrics theme festive", "lyrics theme glow" }) {
+				"lyrics color reset", "lyrics theme festive", "lyrics theme glow", "lyrics mode walk", "lyrics mode sky" }) {
 			ParseResults<CommandSourceStack> r = parse(cmd);
 			assertTrue(r.getExceptions().isEmpty(), cmd + " -> " + r.getExceptions());
 			assertFalse(r.getReader().canRead(), cmd + " left unparsed input");
@@ -43,7 +43,7 @@ class LyricsCommandsTest {
 
 	@Test
 	void sizeOutOfRangeRejected() {
-		for (String cmd : new String[] { "lyrics size 9", "lyrics size 0.1", "lyrics theme disco" }) {
+		for (String cmd : new String[] { "lyrics size 9", "lyrics size 0.1", "lyrics theme disco", "lyrics mode fly" }) {
 			ParseResults<CommandSourceStack> r = parse(cmd);
 			assertTrue(!r.getExceptions().isEmpty() || r.getReader().canRead() || r.getContext().getCommand() == null, cmd + " was accepted");
 		}

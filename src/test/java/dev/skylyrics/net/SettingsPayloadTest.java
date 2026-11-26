@@ -15,6 +15,7 @@ class SettingsPayloadTest {
 				SettingsPayload.unsung(0xFFFF66CC),
 				SettingsPayload.reset(),
 				SettingsPayload.theme("festive"),
+				SettingsPayload.mode("sky"),
 		};
 		for (SettingsPayload p : all) {
 			RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), null);

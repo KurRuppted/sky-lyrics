@@ -1,0 +1,86 @@
+package dev.skylyrics.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Walk mode: where lyric phrases sit in the world around one player. Each new line is placed
+ * {@link #AHEAD} blocks in front of the player's eyes and {@link #SIDE} blocks to the side,
+ * alternating left and right. Phrases stay put (players walk past them) until the player is more
+ * than {@link #KEEP_DISTANCE} blocks away. A new phrase replaces an old one only if they overlap.
+ */
+public final class PhraseField {
+	public static final double AHEAD = 5;
+	public static final double SIDE = 2;
+	public static final double KEEP_DISTANCE = 64;
+	public static final int MAX = 24;
+
+	/**
+	 * One placed phrase. {@code yawDeg} is the direction the text faces (back at the player);
+	 * {@code halfWidth}/{@code halfHeight} are in blocks, for overlap checks.
+	 */
+	public record Phrase(long id, String key, double x, double y, double z, float yawDeg, double halfWidth, double halfHeight, boolean left) {
+	}
+
+	private final List<Phrase> phrases = new ArrayList<>();
+	private String lastKey;
+	private boolean lastLeft;
+	private long nextId;
+
+	/**
+	 * Places the phrase for line {@code key} (e.g. "trackId#lineIndex") unless it is the line shown last.
+	 * {@code width}/{@code height} are the phrase's size in blocks.
+	 */
+	public Optional<Phrase> show(String key, double eyeX, double eyeY, double eyeZ, float playerYawDeg, double width, double height) {
+		if (key.equals(lastKey)) {
+			return Optional.empty();
+		}
+		boolean left = lastKey == null || !lastLeft;
+		double rad = Math.toRadians(playerYawDeg);
+		double fx = -Math.sin(rad), fz = Math.cos(rad); // ahead
+		double lx = Math.cos(rad), lz = Math.sin(rad); // the player's left
+		double side = left ? SIDE : -SIDE;
+		Phrase p = new Phrase(nextId++, key, eyeX + fx * AHEAD + lx * side, eyeY, eyeZ + fz * AHEAD + lz * side,
+				Stage.normalize(playerYawDeg + 180f), width / 2, height / 2, left);
+		phrases.removeIf(old -> overlaps(old, p));
+		phrases.add(p);
+		while (phrases.size() > MAX) {
+			phrases.remove(0);
+		}
+		lastKey = key;
+		lastLeft = left;
+		return Optional.of(p);
+	}
+
+	/** Removes phrases more than {@link #KEEP_DISTANCE} blocks from the player. */
+	public void forgetFarFrom(double px, double py, double pz) {
+		double max2 = KEEP_DISTANCE * KEEP_DISTANCE;
+		phrases.removeIf(p -> {
+			double dx = p.x() - px, dy = p.y() - py, dz = p.z() - pz;
+			return dx * dx + dy * dy + dz * dz > max2;
+		});
+	}
+
+	public List<Phrase> phrases() {
+		return List.copyOf(phrases);
+	}
+
+	/** The phrase placed most recently, if it is still kept. */
+	public Optional<Phrase> latest() {
+		return phrases.isEmpty() || !phrases.get(phrases.size() - 1).key().equals(lastKey) ? Optional.empty()
+				: Optional.of(phrases.get(phrases.size() - 1));
+	}
+
+	public void clear() {
+		phrases.clear();
+		lastKey = null;
+		lastLeft = false;
+	}
+
+	private static boolean overlaps(Phrase a, Phrase b) {
+		double dx = a.x() - b.x(), dz = a.z() - b.z();
+		double horizontal = Math.sqrt(dx * dx + dz * dz);
+		return horizontal < a.halfWidth() + b.halfWidth() && Math.abs(a.y() - b.y()) < a.halfHeight() + b.halfHeight();
+	}
+}
