@@ -20,7 +20,8 @@ Players without the mod can still join. They just won't see the lyrics.
 
 | Command | Who | What it does |
 |---|---|---|
-| `/lyrics stage` | anyone (or ops only, see config) | Puts the lyrics stage high in the sky in front of you, facing you |
+| `/lyrics mode walk\|sky` | each player | `walk` (default): phrases appear a few blocks ahead of you, left then right, and stay put so you walk past them. `sky`: lyrics appear at the shared stage in the sky |
+| `/lyrics stage` | anyone (or ops only, see config) | Puts the sky stage high in the sky in front of you, facing you (for sky mode) |
 | `/lyrics stage remove` | same | Removes the stage |
 | `/lyrics hide` | each player | Hides or shows the sky lyrics for you only |
 | `/lyrics size <0.25–4>` | each player | Text size for you (1 = normal) |
@@ -32,7 +33,12 @@ Players without the mod can still join. They just won't see the lyrics.
 Colors are Minecraft's names (`gold`, `aqua`, `light_purple`… with tab completion) or hex codes like `#FF66CC`.
 Personal settings are saved on your own PC and only change what you see.
 
-Each lyric line appears at its own spot around the stage, glowing word by word as it's sung,
+In **walk mode**, each lyric line appears about 5 blocks ahead of you, a little to the left or right
+(alternating). Its words pop in one by one as they're sung, with the glow. Phrases stay where they
+appeared, so you can walk past or through them, and disappear once you're 64 blocks away. A new phrase
+only replaces an old one if they would overlap. Each player sees their own phrases.
+
+In **sky mode**, each line appears at its own spot around the sky stage, glowing word by word,
 and the previous line fades out where it was.
 
 There's also a **Show or hide sky lyrics** key in Controls, under Sky Lyrics. It's unbound by default.
@@ -52,6 +58,7 @@ If Tunebox isn't running when you join, you'll see one chat message:
 | `bridgePort` | `5544` | Port of the Tunebox bridge on this PC |
 | `textScale` | `1.0` | Text size (1.0 = 8-block-tall letters) |
 | `theme` | `glow` | `glow` or `festive` (set with `/lyrics theme`) |
+| `mode` | `walk` | `walk` or `sky` (set with `/lyrics mode`) |
 | `sungColor` / `unsungColor` | not set | Your own colors as ARGB numbers (set with `/lyrics color`); not set = the theme's colors |
 | `showPrevious` / `showRomanized` | `true` | Fade the previous line out / show a romanized line under the current one |
 | `showNext` | `true` | Only used by the pixel-font fallback, which shows the next line |

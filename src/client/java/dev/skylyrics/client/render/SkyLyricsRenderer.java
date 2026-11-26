@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.skylyrics.client.SkyLyricsClient;
 import dev.skylyrics.core.ClientConfig;
+import dev.skylyrics.core.Mode;
 import dev.skylyrics.core.Colors;
 import dev.skylyrics.core.Line;
 import dev.skylyrics.core.SkyLayout;
@@ -45,7 +46,9 @@ public final class SkyLyricsRenderer {
 	public static void register() {
 		boolean glow = GlowRenderer.available();
 		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
-			if (glow) {
+			if (glow && SkyLyricsClient.config().modeOrDefault() == Mode.WALK) {
+				WalkRenderer.render(ctx);
+			} else if (glow) {
 				GlowRenderer.render(ctx);
 			} else {
 				render(ctx);

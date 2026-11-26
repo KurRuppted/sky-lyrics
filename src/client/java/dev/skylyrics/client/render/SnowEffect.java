@@ -2,6 +2,7 @@ package dev.skylyrics.client.render;
 
 import dev.skylyrics.client.SkyLyricsClient;
 import dev.skylyrics.core.ClientConfig;
+import dev.skylyrics.core.Mode;
 import dev.skylyrics.core.SnowField;
 import dev.skylyrics.core.Stage;
 import dev.skylyrics.core.Theme;
@@ -24,8 +25,19 @@ public final class SnowEffect {
 		ClientConfig cfg = SkyLyricsClient.config();
 		Optional<Stage> maybeStage = SkyLyricsClient.stage();
 		Player player = mc.player;
-		if (cfg.themeOrDefault() != Theme.FESTIVE || SkyLyricsClient.hidden() || maybeStage.isEmpty() || player == null
-				|| mc.level == null || mc.isPaused()) {
+		if (cfg.themeOrDefault() != Theme.FESTIVE || SkyLyricsClient.hidden() || player == null || mc.level == null || mc.isPaused()
+				|| SkyLyricsClient.session().view(System.currentTimeMillis()).isEmpty()) {
+			return;
+		}
+		if (cfg.modeOrDefault() == Mode.WALK) {
+			// Walk mode: the lyrics are around the player, so is the snow (a little heavier than the sky-mode flurry).
+			for (int i = FIELD.flakesThisTick() + 1; i > 0; i--) {
+				double[] v = SnowField.aroundViewer(RANDOM, player.getX(), player.getY(), player.getZ());
+				mc.level.addParticle(ParticleTypes.SNOWFLAKE, v[0], v[1], v[2], 0, -0.04, 0);
+			}
+			return;
+		}
+		if (maybeStage.isEmpty()) {
 			return;
 		}
 		Stage stage = maybeStage.get();

@@ -5,6 +5,7 @@ import dev.skylyrics.SkyLyrics;
 import dev.skylyrics.client.render.GlowRenderer;
 import dev.skylyrics.client.render.SkyLyricsRenderer;
 import dev.skylyrics.client.render.SnowEffect;
+import dev.skylyrics.client.render.WalkRenderer;
 import dev.skylyrics.core.ClientConfig;
 import dev.skylyrics.core.SessionState;
 import dev.skylyrics.core.Stage;
@@ -128,9 +129,13 @@ public class SkyLyricsClient implements ClientModInitializer {
 			bridge.start();
 			ticksSinceJoin = 0;
 		});
-		setOnSettingsChanged(GlowRenderer::clear);
+		setOnSettingsChanged(() -> {
+			GlowRenderer.clear();
+			WalkRenderer.clear();
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			GlowRenderer.clear();
+			WalkRenderer.clear();
 			if (bridge != null) {
 				bridge.stop();
 				bridge = null;

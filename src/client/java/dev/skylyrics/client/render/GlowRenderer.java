@@ -44,7 +44,7 @@ public final class GlowRenderer {
 	static final float GAP_EM = 0.12f;
 	static final String NOTE = "♪";
 
-	private static final ExecutorService ART_THREAD = Executors.newSingleThreadExecutor(r -> {
+	static final ExecutorService ART_THREAD = Executors.newSingleThreadExecutor(r -> {
 		Thread t = new Thread(r, "SkyLyrics art");
 		t.setDaemon(true);
 		t.setPriority(Thread.NORM_PRIORITY - 1);
