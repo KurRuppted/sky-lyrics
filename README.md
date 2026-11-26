@@ -23,6 +23,17 @@ Players without the mod can still join. They just won't see the lyrics.
 | `/lyrics stage` | anyone (or ops only, see config) | Puts the lyrics stage high in the sky in front of you, facing you |
 | `/lyrics stage remove` | same | Removes the stage |
 | `/lyrics hide` | each player | Hides or shows the sky lyrics for you only |
+| `/lyrics size <0.25–4>` | each player | Text size for you (1 = normal) |
+| `/lyrics color sung <color>` | each player | Color of words as they're sung (and their glow) |
+| `/lyrics color unsung <color>` | each player | Color of words not sung yet |
+| `/lyrics color reset` | each player | Back to the theme's colors |
+| `/lyrics theme glow\|festive` | each player | `glow`: smooth gold glow (default). `festive`: italic letters, red and green glow, and snow |
+
+Colors are Minecraft's names (`gold`, `aqua`, `light_purple`… with tab completion) or hex codes like `#FF66CC`.
+Personal settings are saved on your own PC and only change what you see.
+
+Each lyric line appears at its own spot around the stage, glowing word by word as it's sung,
+and the previous line fades out where it was.
 
 There's also a **Show or hide sky lyrics** key in Controls, under Sky Lyrics. It's unbound by default.
 
@@ -40,8 +51,10 @@ If Tunebox isn't running when you join, you'll see one chat message:
 |---|---|---|
 | `bridgePort` | `5544` | Port of the Tunebox bridge on this PC |
 | `textScale` | `1.0` | Text size (1.0 = 8-block-tall letters) |
-| `currentColor` / `dimColor` | gold / light gray | Sung words / unsung words and side lines (ARGB numbers) |
-| `showPrevious` / `showNext` / `showRomanized` | `true` | Extra lines around the current one |
+| `theme` | `glow` | `glow` or `festive` (set with `/lyrics theme`) |
+| `sungColor` / `unsungColor` | not set | Your own colors as ARGB numbers (set with `/lyrics color`); not set = the theme's colors |
+| `showPrevious` / `showRomanized` | `true` | Fade the previous line out / show a romanized line under the current one |
+| `showNext` | `true` | Only used by the pixel-font fallback, which shows the next line |
 | `alwaysVisible` | `false` | Draw through blocks |
 | `maxDrawDistance` | `512` | Don't draw when further than this many blocks |
 
@@ -52,6 +65,14 @@ If Tunebox isn't running when you join, you'll see one chat message:
 | `opsOnly` | `false` | Only ops may place or remove the stage |
 | `distance` | `70` | How far in front of you the stage goes |
 | `heightAbove` | `40` | How far above you it goes (kept below the build limit) |
+
+## Fonts
+
+The smooth lyrics use two fonts bundled with the mod, both under the SIL Open Font License
+(see `src/main/resources/assets/skylyrics/fonts/`): Nunito Black, and "Sky Festive Serif",
+a Bold Italic instance of Playfair Display renamed as its license requires. Text the fonts
+can't show (Japanese, Korean, symbols) uses your system's fonts. If Java's 2D graphics aren't
+available, the mod falls back to Minecraft's pixel font.
 
 ## Developing
 
