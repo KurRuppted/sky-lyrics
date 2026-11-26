@@ -2,9 +2,13 @@ package dev.skylyrics.client;
 
 import dev.skylyrics.core.ClientConfig;
 import dev.skylyrics.core.SessionState;
+import dev.skylyrics.core.Stage;
+import dev.skylyrics.net.StagePayload;
+import java.util.Optional;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 
@@ -16,9 +20,15 @@ public class SkyLyricsClient implements ClientModInitializer {
 	private static ClientConfig config = ClientConfig.DEFAULTS;
 	private static BridgeClient bridge;
 	private static int ticksSinceJoin = -1;
+	private static volatile Optional<Stage> stage = Optional.empty();
 
 	public static SessionState session() {
 		return SESSION;
+	}
+
+	/** The stage the server last told us about; empty when there is none or we are not connected. */
+	public static Optional<Stage> stage() {
+		return stage;
 	}
 
 	public static ClientConfig config() {
@@ -42,7 +52,9 @@ public class SkyLyricsClient implements ClientModInitializer {
 				bridge = null;
 			}
 			ticksSinceJoin = -1;
+			stage = Optional.empty();
 		});
+		ClientPlayNetworking.registerGlobalReceiver(StagePayload.TYPE, (payload, context) -> stage = payload.stage());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (ticksSinceJoin < 0 || ++ticksSinceJoin < HINT_DELAY_TICKS) {
 				return;
