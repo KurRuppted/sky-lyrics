@@ -132,6 +132,24 @@ The owner doesn't want a stacked "paragraph". Lines should appear "a bit randoml
 - The pixel-font fallback renderer keeps the stacked layout.
 - `ViewState` gains the current line's index in the song (−1 when there's no current line), so the renderer can pick slots.
 
+### Addendum 2: walk mode (lyrics around each player)
+
+The owner wants the lyrics close to the players, so they can walk past them:
+- **Two modes, switched per player:** `/lyrics mode walk` (the new default) and `/lyrics mode sky` (the stage in the sky, as built). This uses the same personal-settings path as `/lyrics theme` (a new `SettingsPayload` kind, saved as `mode` in the client config). `/lyrics stage` still places the shared sky stage, for players in sky mode.
+- **Where a phrase appears:** each time a new lyric line starts, it's placed in the world about **5 blocks ahead** of the player's eyes along their horizontal look direction. It's shifted **about 2 blocks to the side**, alternating, and isn't random: if the last phrase went left, this one goes right, and vice versa. It sits at eye height, facing the player as they were when it appeared. *(Owner)*
+- **Words appear one at a time:** a phrase starts empty, and each word pops in (a quick fade and grow, about 150 ms) as it's sung, with the glow. The words keep their place in the phrase, so it builds up into the full line. Songs with line timing only show the whole phrase at once. *(Owner: "words should show up individually, but be part of a phrase")*
+- **Phrases stay put, with no fade:** once shown, a phrase stays where it is so players can walk past or through it. The current phrase glows. When the next line starts, the older phrase settles to plain fully visible text in the sung color, with no glow. *(Owner: no fade-out; settling the glow is Claude's call, so a trail of phrases isn't all glowing at once.)*
+- **Disappearing:** a phrase is removed once the player is **more than 64 blocks** from it. *(Owner)*
+- **Overlap:** a new phrase **replaces** an existing phrase only if it would overlap it (their boxes intersect). Otherwise every phrase stays. Standing still, the left and right phrases take turns being replaced. *(Owner)*
+- **Size:** at `/lyrics size 1`, one row is about **0.6 blocks** tall and rows wrap at about **4.5 blocks** wide. `/lyrics size` scales both. The art is drawn at 64 px font size (half of sky mode), which is plenty at this distance and keeps memory low.
+- **Limits:**
+  - At most **24 phrases** are kept per player. Beyond that, the oldest is removed.
+  - Phrases are cleared on leaving the world, on changing dimension, and when switching mode.
+  - Instrumental breaks ("♪") show nothing in walk mode.
+  - Songs without synced lyrics show the title once, as a phrase, when the song starts.
+- **Per player:** this is entirely client-side. Each player sees phrases placed around themselves from their own Tunebox (everyone hears the same song through the Tunebox group session), and players don't see each other's phrases. The server isn't involved beyond forwarding the `/lyrics mode` command.
+- **Same look:** it uses the same art (glow or festive theme, `/lyrics color`), the fog-free depth-tested pipeline, and snow around the player in festive.
+
 ## Decided by the owner
 
 - The soft glow look first, and festive as an option after.
