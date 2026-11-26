@@ -2,6 +2,7 @@ package dev.skylyrics.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.skylyrics.SkyLyrics;
+import dev.skylyrics.client.render.GlowRenderer;
 import dev.skylyrics.client.render.SkyLyricsRenderer;
 import dev.skylyrics.core.ClientConfig;
 import dev.skylyrics.core.SessionState;
@@ -120,7 +121,9 @@ public class SkyLyricsClient implements ClientModInitializer {
 			bridge.start();
 			ticksSinceJoin = 0;
 		});
+		setOnSettingsChanged(GlowRenderer::clear);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			GlowRenderer.clear();
 			if (bridge != null) {
 				bridge.stop();
 				bridge = null;

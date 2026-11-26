@@ -41,11 +41,19 @@ public final class SkyLyricsRenderer {
 	private SkyLyricsRenderer() {
 	}
 
+	/** Uses the smooth glowing renderer, or this pixel-font one when Java2D or the bundled fonts are unavailable. */
 	public static void register() {
-		LevelRenderEvents.COLLECT_SUBMITS.register(SkyLyricsRenderer::render);
+		boolean glow = GlowRenderer.available();
+		LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
+			if (glow) {
+				GlowRenderer.render(ctx);
+			} else {
+				render(ctx);
+			}
+		});
 	}
 
-	private static void render(LevelRenderContext ctx) {
+	static void render(LevelRenderContext ctx) {
 		Minecraft mc = Minecraft.getInstance();
 		Optional<Stage> maybeStage = SkyLyricsClient.stage();
 		if (SkyLyricsClient.hidden() || maybeStage.isEmpty() || mc.level == null) {
