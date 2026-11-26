@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "skylyrics",
+	"version": "${version}",
+	"name": "Sky Lyrics",
+	"description": "Shows the song you're playing in Tunebox as giant synced lyrics in the sky.",
+	"authors": ["solomon"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/skylyrics/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.skylyrics.SkyLyrics"],
+		"client": ["dev.skylyrics.client.SkyLyricsClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
