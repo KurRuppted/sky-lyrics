@@ -6,6 +6,9 @@ import dev.skylyrics.client.render.SkyLyricsRenderer;
 import dev.skylyrics.core.ClientConfig;
 import dev.skylyrics.core.SessionState;
 import dev.skylyrics.core.Stage;
+import dev.skylyrics.core.ColorNames;
+import dev.skylyrics.core.Theme;
+import dev.skylyrics.net.SettingsPayload;
 import dev.skylyrics.net.StagePayload;
 import dev.skylyrics.net.ToggleHiddenPayload;
 import java.util.Optional;
@@ -53,9 +56,62 @@ public class SkyLyricsClient implements ClientModInitializer {
 		return config;
 	}
 
+	private static java.nio.file.Path configFile() {
+		return FabricLoader.getInstance().getConfigDir().resolve("skylyrics-client.json");
+	}
+
+	/** Called whenever settings change, so cached line art is rebuilt with the new look. */
+	private static Runnable onSettingsChanged = () -> { };
+
+	public static void setOnSettingsChanged(Runnable hook) {
+		onSettingsChanged = hook;
+	}
+
+	/** Applies a /lyrics size|color|theme change for this player, saves it, and returns the chat reply. */
+	static Component applySettings(SettingsPayload p) {
+		String reply;
+		switch (p.kind()) {
+			case SIZE -> {
+				float size = Math.max(0.25f, Math.min(4f, p.size()));
+				config = config.withTextScale(size);
+				reply = "Lyrics size set to " + trimFloat(size) + ".";
+			}
+			case SUNG -> {
+				config = config.withSung(p.color());
+				reply = "Sung lyrics color set to " + ColorNames.describe(p.color()) + ".";
+			}
+			case UNSUNG -> {
+				config = config.withUnsung(p.color());
+				reply = "Unsung lyrics color set to " + ColorNames.describe(p.color()) + ".";
+			}
+			case RESET -> {
+				config = config.withSung(null).withUnsung(null);
+				reply = "Lyrics colors reset.";
+			}
+			case THEME -> {
+				Theme t = Theme.byId(p.theme()).orElse(Theme.GLOW);
+				config = config.withTheme(t);
+				reply = "Lyrics theme set to " + t.id() + ".";
+			}
+			default -> reply = "";
+		}
+		try {
+			ClientConfig.save(configFile(), config);
+		} catch (RuntimeException e) {
+			SkyLyrics.LOGGER.warn("Sky Lyrics: could not save settings", e);
+		}
+		onSettingsChanged.run();
+		return Component.literal(reply);
+	}
+
+	private static String trimFloat(float f) {
+		String s = Float.toString(f);
+		return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;
+	}
+
 	@Override
 	public void onInitializeClient() {
-		config = ClientConfig.load(FabricLoader.getInstance().getConfigDir().resolve("skylyrics-client.json"));
+		config = ClientConfig.load(configFile());
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
 			if (bridge == null) {
@@ -73,6 +129,12 @@ public class SkyLyricsClient implements ClientModInitializer {
 			stage = Optional.empty();
 		});
 		ClientPlayNetworking.registerGlobalReceiver(StagePayload.TYPE, (payload, context) -> stage = payload.stage());
+		ClientPlayNetworking.registerGlobalReceiver(SettingsPayload.TYPE, (payload, context) -> {
+			Component reply = applySettings(payload);
+			if (context.player() != null) {
+				context.player().sendSystemMessage(reply);
+			}
+		});
 		KeyMapping.Category category = KeyMapping.Category.register(SkyLyrics.id("main"));
 		toggleKey = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping("key.skylyrics.toggle", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));

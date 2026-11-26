@@ -29,4 +29,23 @@ class LyricsCommandsTest {
 			assertNotNull(r.getContext().getCommand(), cmd + " has no command");
 		}
 	}
+
+	@Test
+	void settingsSubcommandsParse() {
+		for (String cmd : new String[] { "lyrics size 1.5", "lyrics color sung gold", "lyrics color unsung #FF66CC",
+				"lyrics color reset", "lyrics theme festive", "lyrics theme glow" }) {
+			ParseResults<CommandSourceStack> r = parse(cmd);
+			assertTrue(r.getExceptions().isEmpty(), cmd + " -> " + r.getExceptions());
+			assertFalse(r.getReader().canRead(), cmd + " left unparsed input");
+			assertNotNull(r.getContext().getCommand(), cmd + " has no command");
+		}
+	}
+
+	@Test
+	void sizeOutOfRangeRejected() {
+		for (String cmd : new String[] { "lyrics size 9", "lyrics size 0.1", "lyrics theme disco" }) {
+			ParseResults<CommandSourceStack> r = parse(cmd);
+			assertTrue(!r.getExceptions().isEmpty() || r.getReader().canRead() || r.getContext().getCommand() == null, cmd + " was accepted");
+		}
+	}
 }
