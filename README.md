@@ -33,7 +33,7 @@ Players without the mod can still join. They just won't see the lyrics.
 Colors are Minecraft's names (`gold`, `aqua`, `light_purple`… with tab completion) or hex codes like `#FF66CC`.
 Personal settings are saved on your own PC and only change what you see.
 
-In **walk mode**, each lyric line appears about 5 blocks ahead of you and 3–4 blocks up, a little to the left or right
+In **walk mode**, each lyric line appears about 10 blocks ahead of you and 3–4 blocks up, a little to the left or right
 (alternating). Its words type out letter by letter as they're sung: the word being sung is gold, words already sung turn
 white, and older phrases are white. Phrases stay where they
 appeared and turn to face you, so you can walk past or through them. At most two phrases are up at

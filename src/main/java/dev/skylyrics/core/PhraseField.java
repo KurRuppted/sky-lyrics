@@ -11,7 +11,7 @@ import java.util.Optional;
  * than {@link #KEEP_DISTANCE} blocks away. A new phrase replaces an old one only if they overlap.
  */
 public final class PhraseField {
-	public static final double AHEAD = 5;
+	public static final double AHEAD = 10.5;
 	public static final double SIDE = 2;
 	/** How far above the player's eyes phrases appear. */
 	public static final double ABOVE_EYES = 3.5;

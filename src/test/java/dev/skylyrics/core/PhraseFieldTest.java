@@ -70,9 +70,9 @@ class PhraseFieldTest {
 		PhraseField f = new PhraseField();
 		f.show("t1#0", 0, 64, 0, 0f, W, H);
 		f.forgetFarFrom(0, 64, 60);
-		assertEquals(1, f.phrases().size(), "about 55 blocks away is kept");
+		assertEquals(1, f.phrases().size(), "about 50 blocks away is kept");
 		f.forgetFarFrom(0, 64, 75);
-		assertEquals(0, f.phrases().size(), "about 70 blocks away is removed");
+		assertEquals(0, f.phrases().size(), "about 65 blocks away is removed");
 	}
 
 	@Test
