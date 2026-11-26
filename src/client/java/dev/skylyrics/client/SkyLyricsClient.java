@@ -7,10 +7,9 @@ import dev.skylyrics.core.ClientConfig;
 import dev.skylyrics.core.SessionState;
 import dev.skylyrics.core.Stage;
 import dev.skylyrics.net.StagePayload;
+import dev.skylyrics.net.ToggleHiddenPayload;
 import java.util.Optional;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -77,11 +76,12 @@ public class SkyLyricsClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(SkyLyrics.id("main"));
 		toggleKey = KeyMappingHelper.registerKeyMapping(
 				new KeyMapping("key.skylyrics.toggle", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> dispatcher.register(
-				ClientCommands.literal("lyrics").then(ClientCommands.literal("hide").executes(ctx -> {
-					ctx.getSource().sendFeedback(toggleHidden());
-					return 1;
-				}))));
+		// /lyrics hide is a server command (see ToggleHiddenPayload): a client /lyrics root would block /lyrics stage.
+		ClientPlayNetworking.registerGlobalReceiver(ToggleHiddenPayload.TYPE, (payload, context) -> {
+			if (context.player() != null) {
+				context.player().sendSystemMessage(toggleHidden());
+			}
+		});
 		SkyLyricsRenderer.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

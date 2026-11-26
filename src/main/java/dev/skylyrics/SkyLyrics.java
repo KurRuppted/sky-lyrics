@@ -2,6 +2,7 @@ package dev.skylyrics;
 
 import dev.skylyrics.core.ServerConfig;
 import dev.skylyrics.net.StagePayload;
+import dev.skylyrics.net.ToggleHiddenPayload;
 import dev.skylyrics.server.LyricsCommands;
 import dev.skylyrics.server.StageManager;
 import net.fabricmc.api.ModInitializer;
@@ -23,6 +24,7 @@ public class SkyLyrics implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PayloadTypeRegistry.clientboundPlay().register(StagePayload.TYPE, StagePayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ToggleHiddenPayload.TYPE, ToggleHiddenPayload.CODEC);
 
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			serverConfig = ServerConfig.load(FabricLoader.getInstance().getConfigDir().resolve("skylyrics-server.json"));
