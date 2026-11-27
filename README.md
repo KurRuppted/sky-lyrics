@@ -25,6 +25,7 @@ Players without the mod can still join. They just won't see the lyrics.
 | `/lyrics stage remove` | same | Removes the stage |
 | `/lyrics hide` | each player | Hides or shows the sky lyrics for you only |
 | `/lyrics size <0.25–4>` | each player | Text size for you (1 = normal) |
+| `/lyrics distance <3–20>` | each player | How many blocks ahead walk-mode lyrics appear for you (default 10.5) |
 | `/lyrics color sung <color>` | each player | Color of words as they're sung |
 | `/lyrics color unsung <color>` | each player | Color of words not sung yet |
 | `/lyrics color reset` | each player | Back to the theme's colors |
@@ -33,7 +34,7 @@ Players without the mod can still join. They just won't see the lyrics.
 Colors are Minecraft's names (`gold`, `aqua`, `light_purple`… with tab completion) or hex codes like `#FF66CC`.
 Personal settings are saved on your own PC and only change what you see.
 
-In **walk mode**, each lyric line appears about 10 blocks ahead of you and 3–4 blocks up, a little to the left or right
+In **walk mode**, each lyric line appears about 10 blocks ahead of you (change it with `/lyrics distance`) and 3–4 blocks up, a little to the left or right
 (alternating). Its words type out letter by letter as they're sung: the word being sung is gold, words already sung turn
 white, and older phrases are white. Phrases stay where they
 appeared and turn to face you, so you can walk past or through them. At most two phrases are up at

@@ -119,7 +119,7 @@ public final class WalkRenderer {
 		for (SkyLayout.Row r : rows) {
 			widest = Math.max(widest, SkyLayout.rowWidth(widths, font.width(" "), r));
 		}
-		FIELD.show(key, eye.x, eye.y, eye.z, mc.player.getYRot(), widest * pxToBlocks, rows.size() * font.lineHeight * pxToBlocks)
+		FIELD.show(key, eye.x, eye.y, eye.z, mc.player.getYRot(), widest * pxToBlocks, rows.size() * font.lineHeight * pxToBlocks, SkyLyricsClient.config().walkDistanceOrDefault())
 				.ifPresent(p -> WORDS.put(p.id(), words));
 		return key;
 	}

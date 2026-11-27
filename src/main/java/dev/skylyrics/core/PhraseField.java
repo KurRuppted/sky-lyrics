@@ -11,7 +11,10 @@ import java.util.Optional;
  * than {@link #KEEP_DISTANCE} blocks away. A new phrase replaces an old one only if they overlap.
  */
 public final class PhraseField {
+	/** Default distance ahead; players pick their own with /lyrics distance, from MIN_AHEAD to MAX_AHEAD. */
 	public static final double AHEAD = 10.5;
+	public static final double MIN_AHEAD = 3;
+	public static final double MAX_AHEAD = 20;
 	public static final double SIDE = 2;
 	/** How far above the player's eyes phrases appear. */
 	public static final double ABOVE_EYES = 3.5;
@@ -36,6 +39,11 @@ public final class PhraseField {
 	 * {@code width}/{@code height} are the phrase's size in blocks.
 	 */
 	public Optional<Phrase> show(String key, double eyeX, double eyeY, double eyeZ, float playerYawDeg, double width, double height) {
+		return show(key, eyeX, eyeY, eyeZ, playerYawDeg, width, height, AHEAD);
+	}
+
+	/** Like {@link #show(String, double, double, double, float, double, double)}, {@code ahead} blocks in front. */
+	public Optional<Phrase> show(String key, double eyeX, double eyeY, double eyeZ, float playerYawDeg, double width, double height, double ahead) {
 		if (key.equals(lastKey)) {
 			return Optional.empty();
 		}
@@ -44,7 +52,7 @@ public final class PhraseField {
 		double fx = -Math.sin(rad), fz = Math.cos(rad); // ahead
 		double lx = Math.cos(rad), lz = Math.sin(rad); // the player's left
 		double side = left ? SIDE : -SIDE;
-		Phrase p = new Phrase(nextId++, key, eyeX + fx * AHEAD + lx * side, eyeY + ABOVE_EYES, eyeZ + fz * AHEAD + lz * side,
+		Phrase p = new Phrase(nextId++, key, eyeX + fx * ahead + lx * side, eyeY + ABOVE_EYES, eyeZ + fz * ahead + lz * side,
 				Stage.normalize(playerYawDeg + 180f), width / 2, height / 2, left);
 		phrases.removeIf(old -> overlaps(old, p));
 		phrases.add(p);

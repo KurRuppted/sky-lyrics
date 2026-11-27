@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Server to client: the player changed one of their own lyric settings with a /lyrics command. */
 public record SettingsPayload(Kind kind, float size, int color, String name) implements CustomPacketPayload {
-	public enum Kind { SIZE, SUNG, UNSUNG, RESET, THEME, MODE }
+	public enum Kind { SIZE, SUNG, UNSUNG, RESET, THEME, MODE, DISTANCE }
 
 	public static final CustomPacketPayload.Type<SettingsPayload> TYPE = new CustomPacketPayload.Type<>(SkyLyrics.id("settings"));
 
@@ -22,6 +22,11 @@ public record SettingsPayload(Kind kind, float size, int color, String name) imp
 
 	public static SettingsPayload size(float size) {
 		return new SettingsPayload(Kind.SIZE, size, 0, "");
+	}
+
+	/** Walk-mode distance in blocks; carried in the {@code size} field. */
+	public static SettingsPayload distance(float blocks) {
+		return new SettingsPayload(Kind.DISTANCE, blocks, 0, "");
 	}
 
 	public static SettingsPayload sung(int argb) {

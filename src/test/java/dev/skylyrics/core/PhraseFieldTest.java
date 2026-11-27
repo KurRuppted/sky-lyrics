@@ -23,6 +23,14 @@ class PhraseFieldTest {
 	}
 
 	@Test
+	void phraseGoesTheChosenDistanceAhead() {
+		PhraseField f = new PhraseField();
+		Phrase p = f.show("t1#0", 0, 64, 0, 0f, W, H, 18).orElseThrow();
+		assertEquals(18, p.z(), 1e-6);
+		assertEquals(PhraseField.SIDE, p.x(), 1e-6);
+	}
+
+	@Test
 	void sidesAlternate() {
 		PhraseField f = new PhraseField();
 		Phrase a = f.show("t1#0", 0, 64, 0, 0f, W, H).orElseThrow();

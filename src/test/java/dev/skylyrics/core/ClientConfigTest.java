@@ -45,6 +45,15 @@ class ClientConfigTest {
 	}
 
 	@Test
+	void walkDistanceDefaultsAndStaysInRange() {
+		assertEquals(PhraseField.AHEAD, ClientConfig.DEFAULTS.walkDistanceOrDefault());
+		assertEquals(7.5, ClientConfig.DEFAULTS.withWalkDistance(7.5).walkDistanceOrDefault());
+		assertEquals(3, ClientConfig.DEFAULTS.withWalkDistance(1).walkDistanceOrDefault());
+		assertEquals(20, ClientConfig.DEFAULTS.withWalkDistance(50).walkDistanceOrDefault());
+		assertEquals(PhraseField.AHEAD, ClientConfig.DEFAULTS.withWalkDistance(0).walkDistanceOrDefault(), "files from before the setting");
+	}
+
+	@Test
 	void withersChangeOneField() {
 		ClientConfig c = ClientConfig.DEFAULTS.withTextScale(1.5f).withTheme(Theme.FESTIVE);
 		assertEquals(1.5f, c.textScale());
@@ -65,12 +74,12 @@ class ClientConfigTest {
 	void walkModeIsTheDefaultAndSwitches() {
 		assertEquals(Mode.WALK, ClientConfig.DEFAULTS.modeOrDefault());
 		assertEquals(Mode.SKY, ClientConfig.DEFAULTS.withMode(Mode.SKY).modeOrDefault());
-		assertEquals(Mode.WALK, new ClientConfig(5544, 1f, "glow", "teleport", null, null, true, true, true, false, 512).modeOrDefault());
+		assertEquals(Mode.WALK, new ClientConfig(5544, 1f, "glow", "teleport", null, null, true, true, true, false, 512, 0).modeOrDefault());
 	}
 
 	@Test
 	void unknownThemeFallsBackToGlow() {
-		ClientConfig c = new ClientConfig(5544, 1f, "disco", "walk", null, null, true, true, true, false, 512);
+		ClientConfig c = new ClientConfig(5544, 1f, "disco", "walk", null, null, true, true, true, false, 512, 0);
 		assertEquals(Theme.GLOW, c.themeOrDefault());
 	}
 
@@ -90,6 +99,7 @@ class ClientConfigTest {
 		ClientConfig c = ClientConfig.load(f);
 		assertEquals(5545, c.bridgePort());
 		assertEquals(Theme.GLOW, c.themeOrDefault());
+		assertEquals(PhraseField.AHEAD, c.walkDistanceOrDefault(), "an old file without the distance gets the default");
 		String rewritten = Files.readString(f);
 		assertTrue(rewritten.contains("\"theme\""), rewritten);
 		assertTrue(rewritten.contains("\"mode\""), rewritten);

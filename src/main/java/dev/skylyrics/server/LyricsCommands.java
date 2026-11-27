@@ -10,6 +10,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import dev.skylyrics.core.ColorNames;
 import dev.skylyrics.core.Mode;
+import dev.skylyrics.core.PhraseField;
 import dev.skylyrics.core.ServerConfig;
 import dev.skylyrics.core.Stage;
 import dev.skylyrics.core.Theme;
@@ -70,6 +71,9 @@ public final class LyricsCommands {
 				.then(literal("hide").executes(ctx -> send(ctx, new ToggleHiddenPayload())))
 				.then(literal("size").then(RequiredArgumentBuilder.<CommandSourceStack, Float>argument("size", FloatArgumentType.floatArg(MIN_SIZE, MAX_SIZE))
 						.executes(ctx -> send(ctx, SettingsPayload.size(FloatArgumentType.getFloat(ctx, "size"))))))
+				.then(literal("distance").then(RequiredArgumentBuilder.<CommandSourceStack, Float>argument("blocks",
+								FloatArgumentType.floatArg((float) PhraseField.MIN_AHEAD, (float) PhraseField.MAX_AHEAD))
+						.executes(ctx -> send(ctx, SettingsPayload.distance(FloatArgumentType.getFloat(ctx, "blocks"))))))
 				.then(literal("color")
 						.then(literal("sung").then(colorArgument(SettingsPayload::sung)))
 						.then(literal("unsung").then(colorArgument(SettingsPayload::unsung)))

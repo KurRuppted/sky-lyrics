@@ -9,11 +9,12 @@ import java.nio.file.Path;
 
 /**
  * Client settings in {@code config/skylyrics-client.json}. {@code sungColor} and {@code unsungColor}
- * are ARGB overrides; null means "use the theme's colors".
+ * are ARGB overrides; null means "use the theme's colors". {@code walkDistance} is how many blocks ahead
+ * walk-mode lyrics appear; 0 (a file from before the setting existed) means the default.
  */
 public record ClientConfig(int bridgePort, float textScale, String theme, String mode, Integer sungColor, Integer unsungColor,
-		boolean showPrevious, boolean showNext, boolean showRomanized, boolean alwaysVisible, double maxDrawDistance) {
-	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, Theme.GLOW.id(), Mode.WALK.id(), null, null, true, true, true, false, 512);
+		boolean showPrevious, boolean showNext, boolean showRomanized, boolean alwaysVisible, double maxDrawDistance, double walkDistance) {
+	public static final ClientConfig DEFAULTS = new ClientConfig(5544, 1.0f, Theme.GLOW.id(), Mode.WALK.id(), null, null, true, true, true, false, 512, PhraseField.AHEAD);
 	/** Plain pixel text: sung words gold, unsung light gray (no glow, so the colors themselves must differ). */
 	static final int DEFAULT_SUNG = 0xFFFFC83D;
 	static final int DEFAULT_UNSUNG = 0xFFB4B4B4;
@@ -42,19 +43,31 @@ public record ClientConfig(int bridgePort, float textScale, String theme, String
 	}
 
 	public ClientConfig withTextScale(float scale) {
-		return new ClientConfig(bridgePort, scale, theme, mode, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, scale, theme, mode, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance, walkDistance);
+	}
+
+	public ClientConfig withWalkDistance(double blocks) {
+		return new ClientConfig(bridgePort, textScale, theme, mode, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance, blocks);
+	}
+
+	/** How far ahead walk-mode lyrics appear, kept within {@link PhraseField#MIN_AHEAD} to {@link PhraseField#MAX_AHEAD}. */
+	public double walkDistanceOrDefault() {
+		if (!(walkDistance > 0) || !Double.isFinite(walkDistance)) {
+			return PhraseField.AHEAD;
+		}
+		return Math.max(PhraseField.MIN_AHEAD, Math.min(PhraseField.MAX_AHEAD, walkDistance));
 	}
 
 	public ClientConfig withSung(Integer argb) {
-		return new ClientConfig(bridgePort, textScale, theme, mode, argb, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, textScale, theme, mode, argb, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance, walkDistance);
 	}
 
 	public ClientConfig withUnsung(Integer argb) {
-		return new ClientConfig(bridgePort, textScale, theme, mode, sungColor, argb, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, textScale, theme, mode, sungColor, argb, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance, walkDistance);
 	}
 
 	public ClientConfig withMode(Mode m) {
-		return new ClientConfig(bridgePort, textScale, theme, m.id(), sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, textScale, theme, m.id(), sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance, walkDistance);
 	}
 
 	public Mode modeOrDefault() {
@@ -62,7 +75,7 @@ public record ClientConfig(int bridgePort, float textScale, String theme, String
 	}
 
 	public ClientConfig withTheme(Theme t) {
-		return new ClientConfig(bridgePort, textScale, t.id(), mode, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance);
+		return new ClientConfig(bridgePort, textScale, t.id(), mode, sungColor, unsungColor, showPrevious, showNext, showRomanized, alwaysVisible, maxDrawDistance, walkDistance);
 	}
 
 	/** Reads the file, writing defaults if missing and rewriting it when it uses old field names. A broken file gives defaults and is left as is. */

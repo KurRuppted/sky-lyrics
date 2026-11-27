@@ -71,7 +71,7 @@ public class SkyLyricsClient implements ClientModInitializer {
 		onSettingsChanged = hook;
 	}
 
-	/** Applies a /lyrics size|color|theme change for this player, saves it, and returns the chat reply. */
+	/** Applies a /lyrics size|distance|color|theme change for this player, saves it, and returns the chat reply. */
 	static Component applySettings(SettingsPayload p) {
 		String reply;
 		switch (p.kind()) {
@@ -79,6 +79,12 @@ public class SkyLyricsClient implements ClientModInitializer {
 				float size = Math.max(0.25f, Math.min(4f, p.size()));
 				config = config.withTextScale(size);
 				reply = "Lyrics size set to " + trimFloat(size) + ".";
+			}
+			case DISTANCE -> {
+				config = config.withWalkDistance(p.size());
+				double blocks = config.walkDistanceOrDefault();
+				config = config.withWalkDistance(blocks);
+				reply = "Walk-mode lyrics will appear " + trimFloat((float) blocks) + " blocks ahead.";
 			}
 			case SUNG -> {
 				config = config.withSung(p.color());

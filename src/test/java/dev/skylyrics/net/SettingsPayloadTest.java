@@ -11,6 +11,7 @@ class SettingsPayloadTest {
 	void roundTripsEveryKind() {
 		SettingsPayload[] all = {
 				SettingsPayload.size(1.5f),
+				SettingsPayload.distance(7.5f),
 				SettingsPayload.sung(0xFFFFAA00),
 				SettingsPayload.unsung(0xFFFF66CC),
 				SettingsPayload.reset(),
