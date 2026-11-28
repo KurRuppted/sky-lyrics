@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Lyrics: listen together in Minecraft</title>
+<meta name="description" content="A Minecraft mod that shows the lyrics of what you're playing in TunedBox, and lets friends listen along in time.">
+<style>
+  :root {
+    --bg: #0e1220; --panel: #171c2e; --line: #2a3150; --text: #eef0f7; --dim: #a5abc4;
+    --gold: #ffc83d; --accent: #7cc4ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: radial-gradient(ellipse at top, #1d2747 0%, var(--bg) 60%) fixed; color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 22px 80px; }
+  h1 { font-size: 44px; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 span { color: var(--gold); }
+  .lede { color: var(--dim); font-size: 19px; margin: 0 0 32px; max-width: 600px; }
+  h2 { font-size: 22px; margin: 44px 0 14px; }
+  .downloads { display: grid; gap: 12px; }
+  a.dl {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; text-decoration: none; color: var(--text);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px;
+  }
+  a.dl:hover { border-color: var(--accent); }
+  a.dl strong { display: block; font-size: 17px; }
+  a.dl small { color: var(--dim); font-size: 14px; }
+  a.dl .btn { flex-shrink: 0; background: var(--gold); color: #231a00; font-weight: 700; border-radius: 999px; padding: 8px 16px; font-size: 15px; }
+  ol { padding-left: 22px; margin: 0; }
+  ol li { margin: 0 0 14px; padding-left: 4px; }
+  code {
+    background: #0b0f1a; border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px;
+    font: 15px ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--gold); white-space: nowrap;
+  }
+  .note { background: var(--panel); border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px 16px; color: var(--dim); font-size: 15px; margin: 16px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { border-top: 1px solid var(--line); padding: 10px 8px; vertical-align: top; }
+  td:first-child { white-space: nowrap; width: 1%; }
+  footer { margin-top: 56px; color: var(--dim); font-size: 14px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sky Lyrics: <span>listen together</span> in Minecraft</h1>
+  <p class="lede">See the lyrics of whatever you're playing in TunedBox, right in your Minecraft world. One friend is the DJ, everyone else listens along, and the songs and lyrics stay in time for everyone.</p>
+
+  <h2>Download</h2>
+  <div class="downloads">
+    <a class="dl" href="https://github.com/KurRuppted/sky-lyrics/releases/latest/download/TunedBox-Setup-44.2.1-SkyLyrics.exe">
+      <span><strong>TunedBox for Windows</strong><small>The music player, with the Minecraft bridge and shared listening</small></span><span class="btn">Download</span>
+    </a>
+    <a class="dl" href="https://github.com/KurRuppted/sky-lyrics/releases/latest/download/skylyrics-1.0.0.jar">
+      <span><strong>Sky Lyrics mod</strong><small>For Minecraft Java 26.3 with Fabric</small></span><span class="btn">Download</span>
+    </a>
+    <a class="dl" href="https://github.com/KurRuppted/sky-lyrics/releases/latest/download/fabric-api-0.166.2+26.3.jar">
+      <span><strong>Fabric API</strong><small>The mod needs this too</small></span><span class="btn">Download</span>
+    </a>
+  </div>
+
+  <h2>Set it up</h2>
+  <ol>
+    <li><strong>Install TunedBox.</strong> Run the installer. If Windows says "Windows protected your PC", click <em>More info</em>, then <em>Run anyway</em> (it shows because the installer isn't signed). If you already have TunedBox, this installs over it and keeps your library.</li>
+    <li><strong>Turn on listening along.</strong> In TunedBox, open Settings, then Integrations, then Minecraft lyrics bridge, and turn on <em>Let Minecraft control playback</em>.</li>
+    <li><strong>Install Fabric</strong> for Minecraft 26.3 with the <a href="https://fabricmc.net/use/installer/" style="color:var(--accent)">Fabric installer</a>.</li>
+    <li><strong>Add the mods.</strong> Press Windows+R, type <code>%appdata%\.minecraft\mods</code> and press Enter (create the folder if it's missing). Put the Sky Lyrics mod and Fabric API in it. Keep only one Fabric API there.</li>
+    <li><strong>Play.</strong> In the Minecraft Launcher, pick the <em>fabric-loader-26.3</em> profile. Keep TunedBox open while you play.</li>
+  </ol>
+
+  <h2>Listen together</h2>
+  <ol>
+    <li>Get everyone into the same world: the host presses Esc and picks <em>Open to LAN</em> (on the same Wi-Fi), or you all join a server that has Sky Lyrics and Fabric API installed.</li>
+    <li>The DJ types <code>/lyrics dj</code>.</li>
+    <li>Everyone else types <code>/lyrics listen</code>.</li>
+    <li>The DJ plays music in TunedBox. Everyone's TunedBox plays the same song at the same point, and the lyrics appear in the world.</li>
+  </ol>
+  <p class="note">Songs that are only on the DJ's computer (downloaded or local files) can't be shared. Pick songs from search instead.</p>
+
+  <h2>Commands</h2>
+  <table>
+    <tr><td><code>/lyrics dj</code></td><td>Become the DJ. <code>/lyrics dj stop</code> ends it.</td></tr>
+    <tr><td><code>/lyrics listen</code></td><td>Listen along with the DJ. Type it again to stop.</td></tr>
+    <tr><td><code>/lyrics distance 3-20</code></td><td>How many blocks ahead the lyrics appear.</td></tr>
+    <tr><td><code>/lyrics size 0.25-4</code></td><td>Text size.</td></tr>
+    <tr><td><code>/lyrics mode walk</code></td><td>Lyrics appear around you as you walk (the default).</td></tr>
+    <tr><td><code>/lyrics mode sky</code></td><td>Lyrics appear at a stage in the sky. <code>/lyrics stage</code> puts the stage in front of you.</td></tr>
+    <tr><td><code>/lyrics hide</code></td><td>Hide or show the sky lyrics for you.</td></tr>
+  </table>
+
+  <h2>If something's wrong</h2>
+  <table>
+    <tr><td>"open Tunebox to see lyrics"</td><td>TunedBox isn't open, or the Minecraft lyrics bridge switch in its settings is off.</td></tr>
+    <tr><td>"turn on Let Minecraft control playback"</td><td>Do step 2 of the setup.</td></tr>
+    <tr><td>"can't be shared"</td><td>The DJ's song is a file only on their computer.</td></tr>
+  </table>
+
+  <footer>Made by KurRuppted. Code on <a href="https://github.com/KurRuppted/sky-lyrics">GitHub</a>. Not affiliated with Mojang or Microsoft.</footer>
+</main>
+</body>
+</html>

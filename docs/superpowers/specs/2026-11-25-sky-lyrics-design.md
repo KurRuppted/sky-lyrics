@@ -7,7 +7,7 @@ Status: approved direction (owner said "update the design doc and start working 
 
 A Fabric mod for a group of friends playing together on the owner's own Fabric server. While they all listen to the same music, everyone sees that song's lyrics as giant text floating in one fixed spot in the sky, synced to what they are hearing, so it feels like a shared concert in the world.
 
-**Tunebox plays the music. The mod shows the lyrics.** Tunebox is the owner's existing desktop music app (`C:\Users\solom\Documents\spotify-player-app`, Electron + React + TypeScript). It already:
+**Tunebox plays the music. The mod shows the lyrics.** Tunebox is the owner's existing desktop music app (Electron + React + TypeScript). It already:
 - plays Spotify (Premium) and YouTube (official embedded player, on the `riff-engine` branch, which works per the owner)
 - fetches word-timed lyrics from Better Lyrics (TTML), with lrclib as fallback and title clean-up (`src/main/lyrics.ts`, `lib/ttml.ts`, `lib/lrc.ts`)
 - runs **group sessions**: a host invites friends, everyone follows the host's playback with drift correction, and guests' controls become commands the host carries out (Firebase)
