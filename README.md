@@ -26,6 +26,8 @@ Players without the mod can still join. They just won't see the lyrics.
 | `/lyrics hide` | each player | Hides or shows the sky lyrics for you only |
 | `/lyrics size <0.25–4>` | each player | Text size for you (1 = normal) |
 | `/lyrics distance <3–20>` | each player | How many blocks ahead walk-mode lyrics appear for you (default 10.5) |
+| `/lyrics dj` / `/lyrics dj stop` | each player | Become the DJ for shared listening (or stop): everyone listening along hears what your TunedBox plays |
+| `/lyrics listen` | each player | Listen along with the DJ (again to stop). Your TunedBox plays the DJ's song in time with them; needs "Let Minecraft control playback" on in TunedBox (Settings → Integrations) |
 | `/lyrics color sung <color>` | each player | Color of words as they're sung |
 | `/lyrics color unsung <color>` | each player | Color of words not sung yet |
 | `/lyrics color reset` | each player | Back to the theme's colors |
