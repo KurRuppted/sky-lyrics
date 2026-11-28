@@ -15,6 +15,7 @@ import dev.skylyrics.core.ServerConfig;
 import dev.skylyrics.core.Stage;
 import dev.skylyrics.core.Theme;
 import dev.skylyrics.net.SettingsPayload;
+import dev.skylyrics.net.ShareRolePayload;
 import dev.skylyrics.net.ToggleHiddenPayload;
 import java.util.Locale;
 import java.util.Optional;
@@ -78,6 +79,10 @@ public final class LyricsCommands {
 						.then(literal("sung").then(colorArgument(SettingsPayload::sung)))
 						.then(literal("unsung").then(colorArgument(SettingsPayload::unsung)))
 						.then(literal("reset").executes(ctx -> send(ctx, SettingsPayload.reset()))))
+				.then(literal("dj")
+						.executes(LyricsCommands::dj)
+						.then(literal("stop").executes(LyricsCommands::djStop)))
+				.then(literal("listen").executes(LyricsCommands::listen))
 				.then(theme)
 				.then(mode));
 	}
@@ -103,6 +108,50 @@ public final class LyricsCommands {
 			return 0;
 		}
 		ServerPlayNetworking.send(player, payload);
+		return 1;
+	}
+
+	private static boolean hasMod(CommandContext<CommandSourceStack> ctx, ServerPlayer player) {
+		if (ServerPlayNetworking.canSend(player, ShareRolePayload.TYPE)) {
+			return true;
+		}
+		ctx.getSource().sendFailure(Component.literal("Sky Lyrics isn't installed on your game."));
+		return false;
+	}
+
+	private static int dj(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		if (!hasMod(ctx, player)) {
+			return 0;
+		}
+		ShareManager.becomeDj(ctx.getSource().getServer(), player);
+		return 1;
+	}
+
+	private static int djStop(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		if (!ShareManager.isDj(player)) {
+			ctx.getSource().sendFailure(Component.literal("You aren't the DJ."));
+			return 0;
+		}
+		ShareManager.stopDj(ctx.getSource().getServer());
+		return 1;
+	}
+
+	private static int listen(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = ctx.getSource().getPlayerOrException();
+		if (!hasMod(ctx, player)) {
+			return 0;
+		}
+		if (ShareManager.isDj(player)) {
+			ctx.getSource().sendFailure(Component.literal("You're the DJ. Type /lyrics dj stop first to listen to someone else."));
+			return 0;
+		}
+		boolean on = ShareManager.toggleListen(player);
+		String text = !on ? "You stopped listening along."
+				: ShareManager.hasDj() ? "Listening along with " + ShareManager.djName() + ". Type /lyrics listen again to stop."
+				: "Listening along. Nobody is the DJ yet: someone types /lyrics dj.";
+		ctx.getSource().sendSuccess(() -> Component.literal(text), false);
 		return 1;
 	}
 

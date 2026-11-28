@@ -25,6 +25,7 @@ public final class BridgeClient {
 	private final SessionState state;
 	private volatile boolean running;
 	private volatile WebSocket socket;
+	private volatile CompletableFuture<WebSocket> sending;
 	private Thread thread;
 
 	public BridgeClient(int port, SessionState state) {
@@ -53,6 +54,20 @@ public final class BridgeClient {
 			thread = null;
 		}
 		state.disconnected();
+	}
+
+	/** Sends a text frame to Tunebox (a shared-listening command); dropped when not connected or still sending the last one. */
+	public void send(String text) {
+		WebSocket s = socket;
+		CompletableFuture<WebSocket> prev = sending;
+		if (s == null || s.isOutputClosed() || (prev != null && !prev.isDone())) {
+			return;
+		}
+		try {
+			sending = s.sendText(text, true);
+		} catch (RuntimeException e) {
+			// The connection is going away; the reconnect loop takes it from here.
+		}
 	}
 
 	private void loop() {

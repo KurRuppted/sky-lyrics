@@ -13,6 +13,8 @@ import dev.skylyrics.core.ColorNames;
 import dev.skylyrics.core.Mode;
 import dev.skylyrics.core.Theme;
 import dev.skylyrics.net.SettingsPayload;
+import dev.skylyrics.net.ShareRolePayload;
+import dev.skylyrics.net.ShareStatePayload;
 import dev.skylyrics.net.StagePayload;
 import dev.skylyrics.net.ToggleHiddenPayload;
 import java.util.Optional;
@@ -36,6 +38,12 @@ public class SkyLyricsClient implements ClientModInitializer {
 	private static volatile Optional<Stage> stage = Optional.empty();
 	private static volatile boolean hidden;
 	private static KeyMapping toggleKey;
+	private static final ShareClient SHARE = new ShareClient(SESSION, text -> {
+		BridgeClient b = bridge;
+		if (b != null) {
+			b.send(text);
+		}
+	});
 
 	public static SessionState session() {
 		return SESSION;
@@ -146,7 +154,10 @@ public class SkyLyricsClient implements ClientModInitializer {
 			}
 			ticksSinceJoin = -1;
 			stage = Optional.empty();
+			SHARE.reset();
 		});
+		ClientPlayNetworking.registerGlobalReceiver(ShareRolePayload.TYPE, (payload, context) -> SHARE.onRole(payload, context.client()));
+		ClientPlayNetworking.registerGlobalReceiver(ShareStatePayload.TYPE, (payload, context) -> SHARE.onState(payload));
 		ClientPlayNetworking.registerGlobalReceiver(StagePayload.TYPE, (payload, context) -> stage = payload.stage());
 		ClientPlayNetworking.registerGlobalReceiver(SettingsPayload.TYPE, (payload, context) -> {
 			Component reply = applySettings(payload);
@@ -167,6 +178,7 @@ public class SkyLyricsClient implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			SnowEffect.tick(client);
+			SHARE.tick(client);
 			while (toggleKey.consumeClick()) {
 				if (client.player != null) {
 					client.player.sendOverlayMessage(toggleHidden());

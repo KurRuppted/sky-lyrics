@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.skylyrics.core.BridgeMessage.ControlStatus;
 import dev.skylyrics.core.BridgeMessage.Hello;
 import dev.skylyrics.core.BridgeMessage.LyricsUpdate;
 import dev.skylyrics.core.BridgeMessage.Playback;
@@ -34,6 +35,7 @@ public final class BridgeMessages {
 				case "hello" -> hello(o);
 				case "track" -> track(o);
 				case "lyrics" -> new LyricsUpdate(lyrics(o));
+				case "control" -> new ControlStatus(bool(o, "allowed"));
 				case "playback" -> new Playback(str(o, "trackId"), bool(o, "isPlaying"), lng(o, "positionMs"), lng(o, "at"));
 				default -> null;
 			});
@@ -57,7 +59,9 @@ public final class BridgeMessages {
 		for (JsonElement a : required(to, "artists").getAsJsonArray()) {
 			artists.add(a.getAsString());
 		}
-		return new TrackChanged(new TrackInfo(str(to, "id"), str(to, "title"), artists, optStr(to, "album"), lng(to, "durationMs")));
+		JsonElement share = to.get("share");
+		String shareJson = share != null && share.isJsonObject() ? share.toString() : null;
+		return new TrackChanged(new TrackInfo(str(to, "id"), str(to, "title"), artists, optStr(to, "album"), lng(to, "durationMs"), shareJson));
 	}
 
 	private static Lyrics lyrics(JsonObject o) {

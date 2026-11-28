@@ -1,6 +1,8 @@
 package dev.skylyrics.core;
 
+import dev.skylyrics.core.BridgeMessage.ControlStatus;
 import dev.skylyrics.core.BridgeMessage.Hello;
+import java.util.Optional;
 import dev.skylyrics.core.BridgeMessage.LyricsUpdate;
 import dev.skylyrics.core.BridgeMessage.Playback;
 import dev.skylyrics.core.BridgeMessage.TrackChanged;
@@ -12,6 +14,7 @@ import dev.skylyrics.core.BridgeMessage.TrackChanged;
  */
 public final class SessionState {
 	private boolean connected;
+	private boolean controlAllowed;
 	private TrackInfo track;
 	private Lyrics lyrics;
 	private final SongClock clock = new SongClock();
@@ -23,6 +26,7 @@ public final class SessionState {
 		}
 		switch (message) {
 			case Hello h -> connected = true;
+			case ControlStatus c -> controlAllowed = c.allowed();
 			case TrackChanged t -> {
 				TrackInfo next = t.track();
 				if (next == null || track == null || !next.id().equals(track.id())) {
@@ -46,6 +50,7 @@ public final class SessionState {
 
 	public synchronized void disconnected() {
 		connected = false;
+		controlAllowed = false;
 		track = null;
 		lyrics = null;
 		clock.reset();
@@ -53,6 +58,21 @@ public final class SessionState {
 
 	public synchronized boolean connected() {
 		return connected;
+	}
+
+	/** True when Tunebox lets this game control playback (shared listening). */
+	public synchronized boolean controlAllowed() {
+		return connected && controlAllowed;
+	}
+
+	/** What Tunebox is playing right now and where, or empty when nothing is. */
+	public synchronized Optional<SharedPlayback> playing(long nowMs) {
+		if (!connected || track == null) {
+			return Optional.empty();
+		}
+		boolean known = track.id().equals(clock.trackId());
+		return Optional.of(new SharedPlayback(track.id(), track.title(), track.share(),
+				known ? clock.positionMs(nowMs) : 0, known && clock.isPlaying()));
 	}
 
 	public synchronized ViewState view(long nowMs) {
